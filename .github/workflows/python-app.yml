@@ -24,22 +24,18 @@ jobs:
           - name: Windows
             os: windows-latest
             artifact: windows
-            upload_path_suffix: '/*'
             reqs_file: requirements_full.txt
           - name: Windows (Qt 5)
             os: windows-latest
             artifact: windows-qt5
-            upload_path_suffix: '/*'
             reqs_file: requirements_qt5_full.txt
           - name: MacOS
             os: macos-latest
             artifact: macos
-            upload_path_suffix: '.zip'
             reqs_file: requirements_full.txt
           - name: Linux
             os: ubuntu-22.04
             artifact: linux
-            upload_path_suffix: '/*'
             reqs_file: requirements_full.txt
     
     runs-on: ${{ matrix.os }}
@@ -110,8 +106,75 @@ jobs:
         run: python -m PyInstaller --log-level=WARN wwrando.spec
       - name: Bundle Python App
         run: python build.py
+      - name: Zip Python App
+        run: |
+          ARCHIVE_DIR=dist/release_archive_${{ steps.vars.outputs.full_version }}_x64
+          ZIP_NAME=wwrando-${{ steps.vars.outputs.full_version }}-${{ matrix.artifact }}
+          mkdir -p release_upload
+          if [ -f "$ARCHIVE_DIR.zip" ]; then
+            cp "$ARCHIVE_DIR.zip" "release_upload/$ZIP_NAME.zip"
+          else
+            python -c "import shutil, sys; shutil.make_archive(sys.argv[1], 'zip', sys.argv[2])" "release_upload/$ZIP_NAME" "$ARCHIVE_DIR"
+          fi
       - name: Upload Python App
         uses: actions/upload-artifact@v4
         with:
           name: wwrando-${{ steps.vars.outputs.full_version }}-${{ matrix.artifact }}
-          path: dist/release_archive_${{ steps.vars.outputs.full_version }}_x64${{ matrix.upload_path_suffix }}
+          path: release_upload/*.zip
+          retention-days: 1
+  
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/heads/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref_name }}
+      cancel-in-progress: false
+    
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    
+    steps:
+      - name: Checkout wwrando
+        uses: actions/checkout@v4
+      - name: Download build zips
+        uses: actions/download-artifact@v4
+        with:
+          path: release_upload
+          pattern: wwrando-*
+          merge-multiple: true
+      - name: Set variables
+        id: vars
+        run: |
+          USER_INPUT_VERSION=${{ github.event.inputs.version }}
+          TXT_VERSION=$(cat version.txt)
+          GIT_SHA_SHORT=$(git rev-parse --short=7 ${{ github.sha }})
+          BRANCH=${{ github.ref_name }}
+          echo "full_version=${USER_INPUT_VERSION:-${TXT_VERSION}_${GIT_SHA_SHORT}}" >> $GITHUB_OUTPUT
+          echo "branch=${BRANCH//\//-}" >> $GITHUB_OUTPUT
+      - name: Publish build release
+        run: |
+          VERSION=${{ steps.vars.outputs.full_version }}
+          BRANCH=${{ steps.vars.outputs.branch }}
+          BUILD_TAG="$BRANCH-$VERSION"
+          # Replace this build's release only if the same commit is being rebuilt.
+          gh release delete "$BUILD_TAG" --cleanup-tag --yes 2>/dev/null || true
+          gh release create "$BUILD_TAG" release_upload/*.zip \
+            --target ${{ github.sha }} \
+            --prerelease \
+            --title "$BRANCH $VERSION" \
+            --notes "Automatic build of the \`${{ github.ref_name }}\` branch, from commit ${{ github.sha }}."
+      - name: Publish rolling latest release
+        run: |
+          VERSION=${{ steps.vars.outputs.full_version }}
+          BRANCH=${{ steps.vars.outputs.branch }}
+          LATEST_TAG="$BRANCH-latest"
+          gh release delete "$LATEST_TAG" --cleanup-tag --yes 2>/dev/null || true
+          gh release create "$LATEST_TAG" release_upload/*.zip \
+            --target ${{ github.sha }} \
+            --prerelease \
+            --title "$BRANCH latest ($VERSION)" \
+            --notes "Latest automatic build of the \`${{ github.ref_name }}\` branch, from commit ${{ github.sha }}. This release is replaced on every push; see the \`$BRANCH-$VERSION\` release for a permanent copy."
