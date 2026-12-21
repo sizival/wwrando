@@ -397,7 +397,8 @@ class WWRandomizer:
       if not SEED_KEY or IS_RUNNING_FROM_SOURCE: # Avoids leaking secrets from release builds
         self.write_spoiler_log()
       self.write_randobot_files()
-    self.write_non_spoiler_log()
+    if not self.randobot:
+      self.write_non_spoiler_log()
   
   def apply_necessary_tweaks(self):
     patcher.apply_patch(self, "custom_data")
