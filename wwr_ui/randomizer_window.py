@@ -22,6 +22,7 @@ from options.randomized.weight_sets import parse_weight_data as load_random_sett
 from logic.item_types import DUNGEON_MAPS_AND_COMPASSES, DUNGEON_SMALL_KEYS, DUNGEON_BIG_KEYS
 from logic.logic import Logic
 from logic.tricks import ALL_TRICK_NAMES, ALL_TRICKS
+from randomizers.settings import SettingsRandomizer
 from randomizer import WWRandomizer, TooFewProgressionLocationsError, InvalidCleanISOError, PermalinkWrongVersionError, PermalinkWrongCommitError
 from seedgen import seedgen
 from version import VERSION
@@ -486,6 +487,9 @@ class WWRandomizerWindow(QMainWindow):
   def update_total_progress_locations(self):
     options = self.get_all_options_from_widget_values()
     num_progress_locations = Logic.get_num_progression_locations_static(self.cached_item_locations, options)
+    if options.randomize_settings:
+      # The preset decides which categories are used, so count every location that could be a progression location.
+      num_progress_locations = self.progression_locations_model.rowCount()
     
     text = "Progression Locations: Where Should Progress Items Be Placed? " \
       f"(Selected: {num_progress_locations} Locations Available)"
@@ -515,6 +519,8 @@ class WWRandomizerWindow(QMainWindow):
       return
 
     options = self.get_all_options_from_widget_values()
+    # Use the same values as the randomizer for options the preset controls. One of them can affect the seed hash.
+    SettingsRandomizer.normalize_options(options)
     base64_encoded_permalink = WWRandomizer.encode_permalink(seed, options)
     self.ui.permalink.setText(base64_encoded_permalink)
     seed_hash = WWRandomizer.compute_seed_hash(base64_encoded_permalink, options.do_not_generate_spoiler_log)
@@ -552,7 +558,11 @@ class WWRandomizerWindow(QMainWindow):
     self.ui.seed.setText(seed)
     for option in Options.all():
       if option.permalink:
-        self.set_option_value(option.name, options[option.name])
+        # Block signals so that changing this widget doesn't call update_settings yet. Some of the other widgets still have
+        # their old values at this point, and those could conflict with the permalink's options and cause them to be disabled.
+        with QSignalBlocker(self.findChild(QWidget, option.name)):
+          self.set_option_value(option.name, options[option.name])
+    self.update_health_label() # The signals that normally do this were blocked.
     
     self.update_settings()
   
@@ -638,6 +648,10 @@ class WWRandomizerWindow(QMainWindow):
     
     widget = self.findChild(QWidget, option_name)
     option = Options.by_name()[option_name]
+    if isinstance(widget, QCheckBox) and widget.checkState() == Qt.CheckState.PartiallyChecked:
+      # The preset controls this option, so the box doesn't show the user's own choice (isChecked is always True here).
+      # Return the choice that was saved when the preset took control instead.
+      return self.settings[option_name]
     if isinstance(widget, QCheckBox) or isinstance(widget, QRadioButton):
       return widget.isChecked()
     elif isinstance(widget, QComboBox):
@@ -747,6 +761,9 @@ class WWRandomizerWindow(QMainWindow):
     if not options.progression_dungeons:
       should_enable_options["required_bosses"] = False
       should_enable_options["boss_soul_shuffle"] = False
+      # Also update the values, so that the checks below disable anything that depends on these in the same update.
+      options.required_bosses = False
+      options.boss_soul_shuffle = False
     
     if options.sword_mode == SwordMode.SWORDLESS:
       items_to_filter_out += ["Hurricane Spin"]
@@ -790,7 +807,18 @@ class WWRandomizerWindow(QMainWindow):
     
     if not options.boss_soul_shuffle:
       items_to_filter_out += BOSS_SOUL_ITEMS
-
+    
+    if options.randomize_settings:
+      # The preset will replace many of the current values when the seed is generated, so don't use them to decide which of
+      # the user's other choices are invalid. Removing choices here would also change the permalink, so pasting the same
+      # permalink could result in a different seed depending on which options were selected beforehand.
+      should_enable_options = dict.fromkeys(should_enable_options, True)
+      items_to_filter_out = []
+      # Treat all categories as enabled, so that the user's excluded locations are kept.
+      for option in Options.all():
+        if option.name.startswith("progression_") and option.type is bool:
+          options[option.name] = True
+    
     filter_sunken_treasure = True
     if options.progression_triforce_charts or options.progression_treasure_charts:
       filter_sunken_treasure = False
@@ -857,6 +885,8 @@ class WWRandomizerWindow(QMainWindow):
       label_for_option = self.findChild(QLabel, "label_for_" + option.name)
       if should_enable_options[option.name] is True:
         if isinstance(widget, QCheckBox):
+          # Restore the user's choice if the preset was controlling this option. This must be done before setTristate.
+          widget.setChecked(self.get_option_value(option.name))
           widget.setTristate(False)
         widget.setEnabled(True)
         if label_for_option:
@@ -872,6 +902,8 @@ class WWRandomizerWindow(QMainWindow):
       else:
         widget.setEnabled(False)
         if isinstance(widget, QCheckBox):
+          # Save the user's choice before the partially checked state replaces it.
+          self.settings[option.name] = self.get_option_value(option.name)
           widget.setTristate(True)
           widget.setCheckState(should_enable_options[option.name])
         if label_for_option:
