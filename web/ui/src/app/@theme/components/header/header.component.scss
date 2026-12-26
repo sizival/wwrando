@@ -1,0 +1,54 @@
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  width: 80px;
+}
+
+.header-container.right {
+  order: 1;
+  flex-direction: row-reverse;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+}
+
+.logo.right {
+  margin-left: auto;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.controlIcon {
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.controlIcon:active {
+  transform: translateY(2px);
+}
+
+.controlIcon.hidden {
+  display: none;
+}
+
+#theme-switch {
+  width: 22px;
+  height: 22px;
+  margin-right: 2px;
+  filter: invert(100%);
+}

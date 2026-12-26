@@ -1,0 +1,184 @@
+// Overlays live outside the generator. Keep their palette and controls in
+// one place so dialogs and color editors match both website themes.
+.cdk-overlay-container {
+  --window-manager-background: #fff;
+  --window-manager-subtle: #eff7fb;
+  --window-manager-input: #f5fafc;
+  --window-manager-foreground: #263f5e;
+  --window-manager-muted: #4d6177;
+  --window-manager-border: #bad4e3;
+  --window-manager-accent: #3f79b2;
+
+  &.wwr-theme-wwr-dark {
+    --window-manager-background: #223f61;
+    --window-manager-subtle: #1d3b5c;
+    --window-manager-input: #294c70;
+    --window-manager-foreground: #edf3f6;
+    --window-manager-muted: #b7c7d2;
+    --window-manager-border: #466680;
+    --window-manager-accent: #4f84b9;
+  }
+}
+
+.wwr-model-details-tooltip .mat-mdc-tooltip-surface {
+  max-width: min(26rem, calc(100vw - 32px));
+  max-height: 60dvh;
+  overflow: auto;
+  text-align: start;
+  white-space: pre-line;
+}
+
+.window-manager-dialog-panel {
+  window-manager-frame {
+    width: 100%;
+    margin: 0;
+  }
+
+  [windowManagerActions] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    width: 100%;
+  }
+
+  button[mat-flat-button],
+  button[mat-stroked-button] {
+    min-height: 40px;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font: 600 14px/1.2 Roboto, sans-serif;
+    letter-spacing: normal;
+    box-shadow: none;
+  }
+
+  button[mat-flat-button] {
+    background: var(--window-manager-accent);
+    color: #fff;
+
+    &:disabled {
+      background: color-mix(in srgb, var(--window-manager-accent) 45%, var(--window-manager-background));
+      color: color-mix(in srgb, var(--window-manager-foreground) 45%, var(--window-manager-background));
+    }
+  }
+
+  button[mat-stroked-button] {
+    border-color: var(--window-manager-border);
+    color: var(--window-manager-foreground);
+  }
+
+  input[matInput],
+  textarea[matInput] {
+    box-sizing: border-box;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--window-manager-border);
+    border-radius: 8px;
+    background: var(--window-manager-input);
+    color: var(--window-manager-foreground);
+    font: inherit;
+  }
+
+  .textInput {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .window-manager-input-label {
+    display: block;
+    margin-bottom: 0.65rem;
+    color: var(--window-manager-muted);
+    font-weight: 500;
+  }
+
+  button:focus-visible,
+  input:focus,
+  textarea:focus {
+    outline: 2px solid var(--window-manager-accent);
+    outline-offset: 3px;
+  }
+}
+
+.wwr-color-popover {
+  width: 264px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  border: 1px solid var(--window-manager-border);
+  border-radius: 12px;
+  background: var(--window-manager-background);
+  color: var(--window-manager-foreground);
+  box-shadow: 0 14px 40px rgb(7 20 35 / 28%);
+  font: 400 14px/1.4 Roboto, sans-serif;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 80ms ease-out;
+
+  &.is-positioned {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--window-manager-border);
+  }
+
+  &__done {
+    min-height: 32px;
+    padding: 0.35rem 0.65rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--window-manager-accent);
+    color: #fff;
+    font: 600 12px/1.2 Roboto, sans-serif;
+    cursor: pointer;
+  }
+
+  &__editor { padding: 11px; }
+  .color-picker-source { display: none; }
+
+  .color-picker {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+
+    .arrow { display: none; }
+    .saturation-lightness { border-radius: 6px; }
+    :is(.rgba-text, .hsla-text, .hex-text, .cmyk-text, .value-text) .box > div,
+    .preset-area .preset-label { color: var(--window-manager-muted); }
+    .type-policy {
+      background-image: none;
+
+      .type-policy-arrow::before {
+        content: '';
+        display: block;
+        width: 0;
+        margin: 0 auto;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+      }
+
+      .type-policy-arrow:first-child::before { border-bottom: 5px solid var(--window-manager-muted); }
+      .type-policy-arrow:last-child::before { border-top: 5px solid var(--window-manager-muted); }
+    }
+    .preset-area hr { border-color: var(--window-manager-border); }
+
+    input {
+      border-color: var(--window-manager-border);
+      border-radius: 4px;
+      background: var(--window-manager-input);
+      color: var(--window-manager-foreground);
+    }
+  }
+
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--window-manager-accent);
+    outline-offset: 2px;
+  }
+}

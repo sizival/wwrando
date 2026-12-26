@@ -1,0 +1,716 @@
+@use 'themes' as *;
+@use 'material';
+@use 'overlays';
+@use './pace.theme' as *;
+
+@import '@angular/material/prebuilt-themes/deeppurple-amber.css';
+
+// install the framework and custom global styles
+@include wwr-theme-variables();
+
+@include wwr-install() {
+
+  // loading progress bar
+  @include ngx-pace-theme();
+
+
+
+  ngx-app {
+    // framework global styles
+    @include wwr-theme-global();
+
+    // theme related changes restoring the old look and feel scoped to generator to not mess with outer website
+    #generator {
+      .columns {
+        //Electron
+        top: 30px;
+        height: 91%;
+        left: 0px;
+        padding-left: 0px;
+        position: absolute;
+      }
+
+      .webLayout {
+        .columns {
+          //Web
+          [mat-flat-button].footerGenerateButton.appearance-filled.status-success {
+            bottom: 8px;
+          }
+
+          top: 0px;
+          height: 100%;
+        }
+      }
+
+      .ioInput,
+      .ioInputWeb,
+      .numberTextInput {
+        background: wwr-theme(color-basic-1200) !important;
+      }
+
+      [matInput].status-basic {
+        &.footerInput, &.footerInput:hover,
+        &.footerInputWeb, &.footerInputWeb:hover,
+        &.footerInputShort, &.footerInputShort:hover {
+          background-color: wwr-theme(color-basic-1200);
+        }
+      }
+
+      div.record-picker {
+        ul {
+          border-bottom: unset;
+        }
+
+        .selected {
+          background-color: wwr-theme(color-basic-1100) !important;
+        }
+      }
+
+      .btn-xsmall {
+        max-width: 300px;
+      }
+
+      mat-option, mat-option.selected {
+        color: wwr-theme(color-basic-1000);
+
+        &:hover {
+          background-color: wwr-theme(color-success-300) !important;
+        }
+      }
+
+      .textInput:focus {
+        border-color: wwr-theme(color-info-500) !important;
+      }
+
+      .numberInput:focus {
+        border-color: wwr-theme(color-info-500) !important;
+      }
+
+      .progress-value.success {
+        background-color: wwr-theme(color-basic-1100) !important;
+        color: wwr-theme(color-basic-1000);
+      }
+
+      .form-control {
+        background-color: wwr-theme(color-basic-1200) !important;
+        display: block;
+        width: 100%;
+        font-size: 14px;
+        line-height: 1.5;
+        color: wwr-theme(color-basic-600);
+        background-clip: padding-box;
+        border-radius: 3.5px;
+        transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+        padding: 10.5px 15.75px;
+        font-family: Roboto, "Helvetica Neue", sans-serif;
+        font-weight: 400;
+      }
+
+      .form-control:focus {
+        background-color: wwr-theme(color-basic-1200) !important;
+      }
+
+      mat-select {
+        &.appearance-outline.status-basic {
+          .select-button[disabled] {
+            &:hover {
+              background-color: wwr-theme(color-basic-900);
+              cursor: default;
+            }
+
+            background-color: wwr-theme(color-basic-200);
+          }
+
+          .select-button {
+            &:hover {
+              background-color: wwr-theme(color-basic-300);
+            }
+
+            &:focus {
+              background-color: wwr-theme(color-basic-300);
+            }
+
+            .mat-icon {
+              color: wwr-theme(color-basic-100);
+            }
+
+            padding: 7px 17.5px;
+            font-size: 10.5px;
+            line-height: 1.25;
+            border-radius: 10.5px;
+            color: wwr-theme(color-basic-100);
+            font-weight: wwr-theme(picker-font-weight);
+            font-family: Roboto;
+
+            position: relative;
+            min-width: auto;
+            width: 100%;
+            text-align: start;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            border: none;
+
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            transition: none;
+            cursor: pointer;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            text-decoration: none;
+            display: inline-block;
+            vertical-align: middle;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+          }
+        }
+
+        &.selectXSmall {
+          display: block;
+        }
+
+        &.select-colors {
+          display: inline-block;
+          max-width: 300px;
+          width: 72%;
+        }
+      }
+
+      input.form-control.ng-valid.size-medium.status-basic.shape-rectangle {
+        max-width: unset;
+        border-radius: 2.38px;
+        padding: 10.5px 15.75px;
+        height: 28px;
+        margin: 1px 0 9px 0;
+        background-color: white;
+      }
+
+      input.size-small.status-basic.shape-rectangle {
+        font-family: Roboto, "Helvetica Neue", sans-serif;
+        border-radius: 2.38px;
+        font-size: 12.25px;
+        padding: 1.4px 7px;
+        position: relative;
+        left: 0;
+        max-width: unset;
+        border: 2px solid wwr-theme(color-primary-900);
+        text-align: left;
+        font-weight: 400;
+        line-height: 1.15;
+
+        &.ioInput {
+        }
+
+        &.numberTextInputFull.numberTextInput {
+          left: 0;
+          width: 100%;
+          text-align: left;
+        }
+
+        &.numberTextInput {
+          &.numberTextInputSmall {
+            max-width: 70px;
+          }
+
+          &.numberTextInputMedium {
+            max-width: 120px;
+          }
+
+          position: relative;
+          left: 15px;
+          max-width: 45px;
+          min-width: 30px;
+          width: auto;
+          text-align: center;
+          padding-top: 2.1px;
+          padding-bottom: 2.1px;
+        }
+      }
+
+      p.subheaderLabel {
+        margin-top: 0;
+        margin-bottom: 3px;
+      }
+
+      mat-option-list {
+        border: 2px solid wwr-theme(color-success-1100);
+        border-radius: wwr-theme(dropdown-border-radius);
+
+        mat-option {
+          background-color: wwr-theme(color-basic-700);
+          padding: 10.5px 21px;
+          -webkit-user-select: none;
+          -moz-user-select: none;
+          user-select: none;
+          font-weight: 500;
+
+          &:hover {
+            background-color: wwr-theme(color-info-500);
+            color: wwr-theme(color-basic-100);
+          }
+
+          &.selected {
+            background-color: wwr-theme(color-basic-1100);
+            color: wwr-theme(color-basic-100);
+          }
+
+          [matInput].size-small:not(.input-full-width) {
+            max-width: inherit;
+          }
+        }
+      }
+
+      .form-control.ng-pristine.ng-valid.size-medium.status-basic.shape-rectangle {
+        &.ng-untouched, &.ng-touched {
+          border-radius: 2.38px;
+          padding: 10.5px 15.75px;
+          height: 28px;
+          margin: 1px 0 9px 0;
+          background-color: white;
+          border: 0;
+        }
+      }
+      .form-control.ng-pristine.size-medium.status-basic.shape-rectangle:disabled,
+      .form-control.size-medium.status-basic.shape-rectangle.ng-dirty:disabled {
+        &.ng-untouched, &.ng-touched {
+          border-radius: 2.38px;
+          padding: 10.5px 15.75px;
+          height: 28px;
+          margin: 1px 0 9px 0;
+          filter: opacity(0.3);
+          max-width: initial;
+          border: 0;
+        }
+      }
+
+      [mat-flat-button], button.btn {
+        &.appearance-filled {
+          &.status-primary.headerButton {
+            background-color: wwr-theme(color-info-500);
+            border-color: wwr-theme(color-info-500);
+            color: wwr-theme(color-success-700);
+          }
+
+          &.status-success {
+            &:hover {
+              background-color: wwr-theme(color-warning-300);
+              border-color: wwr-theme(color-warning-300);
+            }
+
+            bottom: 13px;
+            background-color: wwr-theme(color-warning-200);
+            border-color: wwr-theme(color-warning-200);
+            color: wwr-theme(color-info-300);
+            padding: 10.5px 21px;
+            font-family: Roboto;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            @media (max-width: 959px) {
+              bottom: 8px;
+            }
+          }
+
+          &.status-primary, &.status-basic {
+            color: wwr-theme(color-info-300);
+            background-color: wwr-theme(color-warning-200);
+            border-color: wwr-theme(color-warning-200);
+
+            &:disabled, &:hover:disabled {
+              background-color: wwr-theme(color-basic-200);
+              border-color: wwr-theme(color-basic-200);
+            }
+
+            &:hover {
+              background-color: wwr-theme(color-warning-300);
+              border-color: wwr-theme(color-warning-300);
+            }
+          }
+
+          &.size-medium.status-primary.shape-rectangle, &.size-medium.status-basic.shape-rectangle {
+            font-family: Roboto;
+            font-weight: 500;
+            font-size: 14px;
+            padding: 4px 0 0 0;
+            letter-spacing: 0.4px;
+            height: 28px;
+            background-image: unset;
+          }
+        }
+      }
+
+      [mat-flat-button].appearance-filled.status-info {
+        font-family: Roboto;
+        font-weight: 500;
+        font-size: 14px;
+        color: wwr-theme(color-info-300);
+        background-color: wwr-theme(color-info-500);
+        border-color: wwr-theme(color-info-500);
+        box-shadow: none;
+      }
+
+      button.size-small.status-info.shape-rectangle {
+        font-size: 12.25px;
+        font-weight: 500;
+        padding: 3.85px 21px;
+        font-family: Roboto;
+        letter-spacing: 0.4px;
+        background-color: wwr-theme(color-info-500);
+
+        &:hover {
+          background-color: wwr-theme(color-warning-400);
+          border-color: wwr-theme(color-warning-400);
+        }
+      }
+
+      div.dual-list > div.listbox > div.buttonBox > button[mat-flat-button].btn.appearance-filled.status-basic.size-medium.shape-rectangle {
+        color: wwr-theme(color-basic-100);
+        background-color: wwr-theme(color-basic-500);
+        border-color: wwr-theme(color-basic-500);
+
+        &:disabled, &:hover:disabled {
+          background-color: wwr-theme(color-basic-1300);
+          border-color: wwr-theme(color-basic-1300);
+        }
+
+        &:hover {
+          background-color: wwr-theme(color-basic-300);
+          border-color: wwr-theme(color-basic-300);
+        }
+      }
+
+      p.footerInputLabel {
+        left: 3px;
+      }
+
+      [matInput].status-basic, [matInput].status-basic:hover {
+        background-color: wwr-theme(color-basic-1200);
+        font-weight: 600 !important;
+        color: wwr-theme(color-basic-400);
+      }
+
+      .tabset .tab a {
+        color: wwr-theme(color-basic-1000) !important;
+
+        &:focus {
+          outline: none;
+        }
+      }
+
+      mat-grid-tile.mat-grid-tile {
+        background-color: wwr-theme(color-success-900);
+        border-radius: wwr-theme(tile-border-radius);
+        border: wwr-theme(tile-border) solid wwr-theme(color-info-100);
+      }
+
+      p {
+        margin-top: 0;
+      }
+
+      ::-webkit-scrollbar {
+        background: wwr-theme(color-primary-200);
+        width: wwr-theme(scrollbar-width);
+      }
+
+      ::-webkit-scrollbar-track {
+        background: wwr-theme(color-success-1100);
+        box-shadow: 0 0 3px wwr-theme(color-success-200) inset;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: wwr-theme(color-primary-200);
+      }
+
+      wwr-gui-modular-listbox .record-picker {
+        --listbox-scrollbar-thumb: var(--generator-blue-dark);
+        --listbox-scrollbar-track: var(--generator-page);
+
+        @supports not selector(::-webkit-scrollbar) {
+          scrollbar-color: var(--listbox-scrollbar-thumb) var(--listbox-scrollbar-track);
+        }
+
+        &::-webkit-scrollbar {
+          background: var(--listbox-scrollbar-track);
+        }
+
+        &::-webkit-scrollbar-track {
+          background: var(--listbox-scrollbar-track);
+          box-shadow: none;
+        }
+
+        &::-webkit-scrollbar-thumb {
+          background: var(--listbox-scrollbar-thumb);
+          border-radius: 999px;
+        }
+      }
+
+      wwr-gui-modular-listbox.is-compact .record-picker {
+        &::-webkit-scrollbar {
+          width: 14px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+          border: 2px solid var(--listbox-scrollbar-track);
+        }
+      }
+    }
+
+
+  }
+}
+
+ngx-app {
+  font-size: 14px;
+}
+
+// The patcher-only embed is commonly initialized with the generator's fixed
+// host height by the containing page. Its content deliberately changes height
+// with the selected tab, so allow the host box to shrink as well as grow.
+ngx-app#patcher,
+ngx-app#patcher_only {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+// The website hosts the generator as an in-page application. Let the embed
+// determine its own natural height so the containing website grows with each
+// tab.
+ngx-app #generator.wwr-generator-embed {
+  height: auto;
+  min-height: 0;
+
+  wwr-pages,
+  wwr-gui-layout,
+  .wwr-layout.webLayout {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+
+  .wwr-layout.webLayout {
+    &,
+    .main-content {
+      position: static;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+    }
+
+    .main-content {
+      min-width: 0;
+      overflow: visible;
+    }
+  }
+}
+
+// Select panels render in a separate visual layer. Material 22 applies
+// panelClass to the mat-mdc-select-panel itself, so theme that actual surface
+// and its MDC option states instead of the former wrapper.
+.mat-mdc-select-panel.wwr-generator-options-panel {
+  --mat-select-panel-background-color: #cfeaf6;
+  --mat-option-label-text-color: #263f5e;
+  --mat-option-selected-state-label-text-color: #1a3358;
+  --mat-option-hover-state-layer-color: #b6d9ea;
+  --mat-option-focus-state-layer-color: #a8cfe3;
+  --mat-option-selected-state-layer-color: #9fc8df;
+  --mat-pseudo-checkbox-minimal-selected-checkmark-color: #3f79b2;
+  --mat-pseudo-checkbox-full-selected-icon-color: #3f79b2;
+  --mat-pseudo-checkbox-full-selected-checkmark-color: #fff;
+  --mat-pseudo-checkbox-full-unselected-icon-color: #4d6177;
+
+  overflow: auto;
+  padding: 0.35rem 0 !important;
+  border: 1px solid var(--wwr-ocean, #509ac3) !important;
+  border-radius: 11px !important;
+  background: #cfeaf6 !important;
+  box-shadow: 0 12px 20px rgb(26 51 88 / 16%), 0 5px 0 rgb(26 51 88 / 8%) !important;
+
+  .mat-mdc-option {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 0.55rem 0.9rem !important;
+    border-bottom: 1px solid rgb(63 121 178 / 16%);
+    background: transparent !important;
+    color: #263f5e !important;
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: none !important;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &:hover:not(.mdc-list-item--disabled),
+    &:focus,
+    &.mat-mdc-option-active {
+      background: #b6d9ea !important;
+      color: #1a3358 !important;
+    }
+
+    &.mdc-list-item--selected {
+      background: #9fc8df !important;
+      color: #1a3358 !important;
+      box-shadow: inset 4px 0 0 #3f79b2;
+      font-weight: 700;
+    }
+
+    &.mdc-list-item--selected:hover,
+    &.mdc-list-item--selected:focus,
+    &.mdc-list-item--selected.mat-mdc-option-active {
+      background: #91bdd7 !important;
+    }
+  }
+}
+
+.cdk-overlay-container.wwr-theme-wwr-dark {
+  --wwr-navy: #edf3f6;
+  --wwr-blue: #4f84b9;
+  --wwr-ocean: #73a6c4;
+  --wwr-sky-pale: #294a6a;
+  --wwr-white: #223f61;
+  --wwr-ink: #edf3f6;
+
+}
+
+// Angular 22 can render connected overlays through the native popover/top
+// layer, where the panel stays under #generator instead of the CDK container.
+// Cover both DOM placements so the active generator theme always wins.
+ngx-app #generator.wwr-theme-wwr-dark .mat-mdc-select-panel.wwr-generator-options-panel,
+.cdk-overlay-container.wwr-theme-wwr-dark .mat-mdc-select-panel.wwr-generator-options-panel {
+  --mat-select-panel-background-color: #294c70;
+  --mat-option-label-text-color: #edf3f6;
+  --mat-option-selected-state-label-text-color: #f4f7f9;
+  --mat-option-hover-state-layer-color: #315f8a;
+  --mat-option-focus-state-layer-color: #315f8a;
+  --mat-option-selected-state-layer-color: #365f86;
+  --mat-pseudo-checkbox-minimal-selected-checkmark-color: #a8d2ea;
+  --mat-pseudo-checkbox-full-selected-icon-color: #4f84b9;
+  --mat-pseudo-checkbox-full-selected-checkmark-color: #f4f7f9;
+  --mat-pseudo-checkbox-full-unselected-icon-color: #b7c7d2;
+
+  border-color: #63829a !important;
+  background: #294c70 !important;
+  box-shadow: 0 12px 20px rgb(7 20 33 / 35%), 0 5px 0 rgb(7 20 33 / 18%) !important;
+
+  .mat-mdc-option {
+    border-bottom-color: rgb(115 166 196 / 18%);
+    background: transparent !important;
+    color: #edf3f6 !important;
+
+    &:hover:not(.mdc-list-item--disabled),
+    &:focus,
+    &.mat-mdc-option-active {
+      background: #315f8a !important;
+      color: #f4f7f9 !important;
+    }
+
+    &.mdc-list-item--selected {
+      background: #365f86 !important;
+      color: #f4f7f9 !important;
+      box-shadow: inset 4px 0 0 #73a6c4;
+    }
+
+    &.mdc-list-item--selected:hover,
+    &.mdc-list-item--selected:focus,
+    &.mdc-list-item--selected.mat-mdc-option-active {
+      background: #426f99 !important;
+    }
+  }
+}
+
+ngx-app #generator.wwr-theme-wwr-dark.wwr-generator-embed .wwr-layout.webLayout {
+  div.record-picker li:hover:not(.selected),
+  div.record-picker li.selected {
+    color: var(--wwr-ink, #edf3f6) !important;
+  }
+}
+
+ngx-app #generator.wwr-generator-embed .wwr-layout.webLayout {
+  mat-select.wwr-generator-preset-select {
+    border-color: color-mix(in srgb, var(--wwr-ocean, #509ac3) 55%, var(--wwr-white, #fff)) !important;
+    background: var(--wwr-white, #fff) !important;
+    color: var(--wwr-ink, #263f5e) !important;
+
+    &:hover,
+    &:focus {
+      border-color: var(--wwr-blue, #3f79b2) !important;
+      background: var(--wwr-sky-pale, #ecfaff) !important;
+    }
+
+  }
+
+  div.record-picker li {
+    transition: background-color 110ms ease, box-shadow 110ms ease, color 110ms ease;
+
+    &:hover:not(.selected) {
+      background: var(--wwr-sky-pale, #ecfaff) !important;
+      color: var(--wwr-navy, #1a3358) !important;
+    }
+
+    &.selected {
+      background: color-mix(in srgb, var(--wwr-blue, #3f79b2) 22%, var(--wwr-white, #fff)) !important;
+      color: var(--wwr-navy, #1a3358) !important;
+      box-shadow: inset 3px 0 0 var(--wwr-blue, #3f79b2);
+    }
+
+    &.selected:hover,
+    &.selected:active {
+      background: color-mix(in srgb, var(--wwr-blue, #3f79b2) 31%, var(--wwr-white, #fff)) !important;
+    }
+  }
+}
+
+button.wwr-setting-info {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent wwr-theme(tooltip-src) center / 26px no-repeat;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.wwr-listbox-drag-preview {
+  position: fixed !important;
+  top: -10000px !important;
+  left: -10000px !important;
+  z-index: 10000;
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 0.35rem 0.65rem !important;
+  border: 1px solid color-mix(in srgb, var(--wwr-blue, #3f79b2) 55%, white) !important;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--wwr-blue, #3f79b2) 22%, white) !important;
+  color: var(--wwr-navy, #1a3358) !important;
+  box-shadow: 0 10px 24px rgb(26 51 88 / 20%), inset 3px 0 0 var(--wwr-blue, #3f79b2) !important;
+  font: 600 0.8rem/1.35 var(--wwr-body, Roboto, 'Helvetica Neue', Arial, sans-serif);
+  list-style: none;
+  pointer-events: none;
+}
+
+.wwr-listbox-drag-preview.is-dark {
+  border-color: #5f85a1 !important;
+  background: #2d5275 !important;
+  color: #edf3f6 !important;
+  box-shadow: 0 10px 24px rgb(7 20 33 / 35%), inset 3px 0 0 #4f84b9 !important;
+}
+
+.cdk-overlay-pane.window-manager-dialog-panel {
+  .mat-mdc-dialog-container,
+  .mat-mdc-dialog-inner-container,
+  .mat-mdc-dialog-surface {
+    max-width: inherit;
+    max-height: inherit;
+  }
+
+  .mat-mdc-dialog-surface {
+    overflow: visible;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}

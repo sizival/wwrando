@@ -1,0 +1,104 @@
+{
+  "tabs": [
+    {
+      "name": "iso_options_tab", "text": "Main Options", "app_type": ["generator"],
+      "sections": [
+        {"name": "iso_section", "text": "", "col_span": 4, "settings": ["do_not_generate_spoiler_log"]},
+        {"name": "random_settings_section", "text": "Random Settings", "col_span": 4, "settings": ["randomize_settings", "random_settings_preset"]},
+        {"name": "presets_section", "text": "Settings Presets", "subheader": "Presets are settings that can be saved and loaded from.<br>Loading a preset will overwrite all settings that affect the seed.", "col_span": 4, "settings": ["Web.presets"]}
+      ]
+    },
+    {
+      "name": "randomizer_settings_tab", "text": "Randomizer Settings", "app_type": ["generator"],
+      "sections": [
+        {
+          "name": "progression_section", "text": "Progression Locations", "col_span": 4, "settings_per_row": 3,
+          "settings": [
+            "progression_dungeons", "progression_tingle_chests", "progression_dungeon_secrets",
+            "progression_puzzle_secret_caves", "progression_combat_secret_caves", "progression_savage_labyrinth",
+            "progression_great_fairies", "progression_short_sidequests", "progression_long_sidequests",
+            "progression_spoils_trading", "progression_minigames", "progression_battlesquid",
+            "progression_free_gifts", "progression_mail", "progression_platforms_rafts", "progression_submarines",
+            "progression_eye_reef_chests", "progression_big_octos_gunboats", "progression_triforce_charts",
+            "progression_treasure_charts", "progression_expensive_purchases", "progression_island_puzzles",
+            "progression_misc", "progression_rupee_dungeon", "progression_rupee_overworld",
+            "progression_blue_chu_jellies", "progression_orca_minigame"
+          ]
+        },
+        {
+          "name": "item_randomizer_modes_section", "text": "Item Randomizer Modes", "settings_per_row": 2,
+          "settings": ["shuffle_small_keys", "shuffle_big_keys", "shuffle_maps_and_compasses", "sword_mode", "chest_type_matches_contents", "trap_chests", "boss_soul_shuffle"]
+        },
+        {
+          "name": "entrance_randomizer_section", "text": "Entrance Randomizer Options",
+          "settings": ["randomize_dungeon_entrances", "randomize_secret_cave_entrances", "randomize_miniboss_entrances", "randomize_boss_entrances", "randomize_secret_cave_inner_entrances", "randomize_fairy_fountain_entrances", "mix_entrances"]
+        },
+        {
+          "name": "other_randomizers_section", "text": "Other Randomizers", "col_span": 4, "settings_per_row": 3,
+          "settings": ["randomize_starting_island", "randomize_charts", "randomize_enemy_palettes"]
+        }
+      ]
+    },
+    {
+      "name": "starting_items_tab", "text": "Starting Items", "app_type": ["generator"],
+      "sections": [
+        {"name": "starting_gear_section", "text": "Starting Gear", "col_span": 4, "settings": ["starting_gear"]},
+        {"name": "starting_item_counts_section", "text": "Additional Starting Items", "col_span": 2, "settings_per_row": 2, "settings": ["num_starting_triforce_shards", "starting_pohs", "starting_hcs", "num_extra_starting_items"]},
+        {"name": "starting_spoils_section", "text": "Starting Spoils", "col_span": 2, "settings_per_row": 2, "settings": ["starting_joy_pendant", "starting_skull_necklace", "starting_boko_baba_seed", "starting_golden_feather", "starting_knights_crest", "starting_red_chu_jelly", "starting_green_chu_jelly", "starting_blue_chu_jelly"]}
+      ]
+    },
+    {
+      "name": "excluded_locations_tab", "text": "Excluded Locations", "app_type": ["generator"],
+      "sections": [{"name": "excluded_locations_section", "text": "Excluded Locations", "col_span": 4, "settings": ["excluded_locations"]}]
+    },
+    {
+      "name": "logic_tricks_tab", "text": "Logic Tricks", "app_type": ["generator"],
+      "sections": [{"name": "logic_tricks_section", "text": "Enabled Tricks", "col_span": 4, "settings": ["enabled_tricks"]}]
+    },
+    {
+      "name": "advanced_options_tab", "text": "Advanced Options", "app_type": ["generator"],
+      "sections": [
+        {"name": "required_bosses_section", "text": "Required Bosses", "settings": ["required_bosses", "num_required_bosses", "prioritize_required_bosses"]},
+        {"name": "difficulty_section", "text": "Difficulty", "settings": ["hero_mode", "orca_one_hit_knockout"]},
+        {
+          "name": "hint_options_section", "text": "Hint Options", "col_span": 2,
+          "settings": ["hoho_hints", "fishmen_hints", "korl_hints", "stone_tablet_hints", "cryptic_hints", "prioritize_remote_hints", "hint_importance", "hoho_hint_shards", "korl_hints_swords", "kreeb_hints_bows", "num_item_hints", "num_location_hints", "num_barren_hints", "num_path_hints"]
+        },
+        {
+          "name": "logic_tweaks_section", "text": "Logic Tweaks and Miscellaneous", "col_span": 2,
+          "settings": ["mila_speedup", "split_interdungeon_warps_by_required", "remove_ballad_of_gales_warp_in_cutscene", "always_skip_triforce_cutscene", "add_drops", "speedup_lenzos_assistant", "kamo_any_moon_phase", "shorten_mail_minigame", "skip_drc_plat_cs", "wallet_fill_behavior", "speedup_tingle_jail", "fix_auction", "simplified_triforce_chart_deciphering", "totg_tablet_from_start", "quick_gohma", "sunlight_arrows"]
+        }
+      ]
+    },
+    {
+      "name": "convenience_tab", "text": "Convenience Tweaks", "app_type": ["generator"],
+      "sections": [
+        {
+          "name": "convenience_tweaks_section", "text": "", "col_span": 4,
+          "settings": ["always_double_magic", "open_drc", "rainbow_rupee_progress", "swift_sail", "instant_text_boxes", "reveal_full_sea_chart", "add_shortcut_warps_between_dungeons", "skip_rematch_bosses", "remove_title_and_ending_videos", "remove_music"]
+        }
+      ]
+    }
+  ],
+  "cosmetics": [
+    {
+      "name": "player_customization_tab", "text": "Player Customization", "app_type": ["generator", "patcher", "patcher_only"], "hide_when_disabled": true,
+      "sections": [
+        {"name": "patcher_options_section", "text": "", "col_span": 4, "settings": ["Web.rom_file", "Web.generate_from_file", "Web.patch_file", "Web.repatch_cosmetics", "Web.persist_in_cache"]},
+        {"name": "custom_player_model_section", "text": "Custom Player Model", "col_span": 2, "settings": ["Web.custom_player_model", "Web.custom_player_model_colors", "disable_custom_player_items", "disable_custom_player_voice"]},
+        {"name": "camera_targeting_section", "text": "Camera and Targeting", "col_span": 2, "settings": ["invert_camera_x_axis", "invert_sea_compass_x_axis", "switch_targeting_mode"]},
+        {"name": "appearance_section", "text": "Link", "col_span": 2, "settings": ["player_in_casual_clothes", "custom_colors"]},
+        {"name": "sea_companion_section", "text": "Sea Companion", "col_span": 2, "settings": ["sea_companion"]}
+      ]
+    }
+  ],
+  "excluded": {
+    "progression_locations": "Desktop helper collection derived from the exposed excluded_locations setting.",
+    "available_tricks": "Desktop helper collection derived from the exposed enabled_tricks setting.",
+    "randomize_enemies": "Hidden upstream option that can create unbeatable seeds.",
+    "randomized_gear": "Derived from starting_gear by the version adapter.",
+    "custom_player_model": "Forced to Link server-side; the selected web model ZIP is applied locally after cosmetics.",
+    "custom_color_preset": "Presentation-only desktop helper; the web sends explicit colors.",
+    "dry_run": "Produces logs only and no ISO or patch; incompatible with web seed generation."
+  }
+}

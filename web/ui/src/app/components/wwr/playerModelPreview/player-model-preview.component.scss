@@ -1,0 +1,252 @@
+@use '../../../@theme/styles/themes' as *;
+
+:host {
+  display: block;
+}
+
+.player-model-preview {
+  container: player-model-preview / inline-size;
+  min-width: 0;
+}
+
+.player-model-preview__header,
+.player-model-preview__header-controls,
+.player-model-preview__body,
+.player-model-preview__bulk-actions,
+.player-model-preview__color-row {
+  display: flex;
+}
+
+.player-model-preview__header {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.player-model-preview__header h4,
+.player-model-preview__header p,
+.player-model-preview__canvas-frame {
+  margin: 0;
+}
+
+.player-model-preview__header h4 {
+  color: var(--generator-heading, #{wwr-theme(text-basic-color)});
+}
+
+.player-model-preview__header > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.player-model-preview__header-controls {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+
+.player-model-preview__eyebrow {
+  color: wwr-theme(text-hint-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.player-model-preview__details,
+.player-model-preview__status {
+  color: wwr-theme(text-hint-color);
+  font-size: 0.8rem;
+  margin-top: 0.35rem !important;
+}
+
+.player-model-preview__details-trigger {
+  display: none;
+  margin-top: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--generator-heading, #{wwr-theme(text-basic-color)});
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.player-model-preview__preset {
+  display: grid;
+  gap: 0.35rem;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 12rem);
+}
+
+.player-model-preview__preset > span {
+  color: wwr-theme(text-hint-color);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.player-model-preview__body {
+  align-items: flex-start;
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.player-model-preview__controls {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.player-model-preview__bulk-actions {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.player-model-preview__color-grid {
+  display: grid;
+  gap: 0.5rem;
+  // Size columns from the controls' actual width instead of the viewport.
+  // The preview often lives beside navigation or inside the narrower patcher,
+  // where a wide viewport does not mean that three complete rows will fit.
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.player-model-preview__color-row {
+  --wwr-color-swatch-width: 66px;
+
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--wwr-ocean, #509ac3) 42%, var(--wwr-white, #fff));
+  border-radius: 0.65rem;
+  display: grid;
+  gap: 0.35rem;
+  grid-template-columns: minmax(0, 1fr) var(--wwr-color-swatch-width) max-content max-content;
+  min-width: 0;
+  padding: 0.35rem 0.45rem;
+}
+
+.player-model-preview__color-name {
+  color: var(--wwr-ink, #263f5e);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+:host-context(.wwr-theme-wwr-dark) .player-model-preview__color-row {
+  background: color-mix(in srgb, var(--wwr-sky-pale, #294a6a) 36%, transparent);
+}
+
+.player-model-preview__color-row wwr-gui-color-picker {
+  min-width: 0;
+}
+
+.player-model-preview__color-row button[mat-flat-button] {
+  min-width: 0;
+  padding-inline: 0.5rem;
+  white-space: nowrap;
+}
+
+.player-model-preview__canvas-frame {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 300px;
+  width: min(100%, 190px);
+}
+
+.player-model-preview__canvas-frame canvas {
+  display: block;
+  height: auto;
+  max-height: 300px;
+  max-width: 100%;
+  width: auto;
+}
+
+.player-model-preview__status--error {
+  color: wwr-theme(color-danger-500);
+  white-space: pre-wrap;
+}
+
+.player-model-preview__no-preview {
+  flex: 0 0 190px;
+  text-align: center;
+}
+
+.player-model-preview__canvas-frame,
+.player-model-preview__no-preview {
+  justify-self: center;
+  order: -1;
+}
+
+@mixin compact-model-details {
+  .player-model-preview__details--long {
+    display: none;
+  }
+
+  .player-model-preview__details-trigger {
+    display: inline-block;
+  }
+}
+
+@container player-model-preview (max-width: 50rem) {
+  @include compact-model-details;
+}
+
+@container player-model-preview (max-width: calc(20rem + 190px)) {
+  .player-model-preview__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .player-model-preview__header-controls {
+    justify-content: flex-start;
+  }
+
+  .player-model-preview__preset {
+    flex: 1 1 12rem;
+  }
+}
+
+@media (width > 960px) {
+  // The card needs one 18rem color column, the canvas, and up to 2rem of gap.
+  @container player-model-preview (width > calc(20rem + 190px)) {
+    .player-model-preview__body {
+      grid-template-columns: minmax(0, 1fr) 190px;
+    }
+
+    .player-model-preview__canvas-frame,
+    .player-model-preview__no-preview {
+      justify-self: stretch;
+      order: 0;
+    }
+  }
+}
+
+@container player-model-preview (max-width: 19rem) {
+  .player-model-preview__color-row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .player-model-preview__color-name {
+    flex-basis: 100%;
+  }
+
+  .player-model-preview__color-row wwr-gui-color-picker {
+    margin-inline-end: auto;
+  }
+}
