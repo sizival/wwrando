@@ -32,7 +32,7 @@ from wwlib import stage_searcher
 from asm import disassemble
 from asm import elf2rel
 
-from options.wwrando_options import Options, SwordMode, SeaCompanion
+from options.wwrando_options import Options, RandomSettingsPreset, SwordMode, SeaCompanion
 from wwr_ui.inventory import REGULAR_ITEMS, PROGRESSIVE_ITEMS, BOSS_SOUL_ITEMS
 from packedbits import PackedBitsReader, PackedBitsWriter
 import base64
@@ -443,6 +443,10 @@ class WWRandomizer:
     tweaks.shorten_auction_intro_event(self)
     tweaks.disable_invisible_walls(self)
     tweaks.add_hint_signs(self)
+    if self.options.randomize_settings and self.options.random_settings_preset in (
+      RandomSettingsPreset.DEFAULT_PROGRESSION, RandomSettingsPreset.DEFAULT_BOTH,
+    ):
+      tweaks.add_logic_tweaks_sign(self)
     tweaks.prevent_door_boulder_softlocks(self)
     tweaks.update_tingle_statue_item_get_funcs(self)
     if self.options.boss_soul_shuffle:

@@ -5,7 +5,9 @@ default_progression:
   description: >
     Randomize all progression settings, with classic weights from RSL season 1.<br>
     Convenience tweaks, difficulty settings and number of hints are not randomized, 
-    letting you customize for an easier or harder experience
+    letting you customize for an easier or harder experience.<br>
+    Each of the four Logic Tweaks has a 50% chance to be on.
+    A sign in the covered cove on Windfall's northwest side tells you which ones were rolled.
   weights:
     - name: dungeons_combo
       tree:
@@ -89,7 +91,14 @@ default_progression:
       weight: 70%
     - name: progression_orca_minigame
       weight: 0
+    # Logic tweaks. The rolled values are written on a sign on Windfall, see tweaks.add_logic_tweaks_sign.
+    - name: always_double_magic
+      weight: 50%
     - name: open_drc
+      weight: 50%
+    - name: totg_tablet_from_start
+      weight: 50%
+    - name: sunlight_arrows
       weight: 50%
     - name: randomize_dungeon_entrances
       weight: 50%
@@ -178,7 +187,9 @@ default_progression:
 default_both:
   name: Default (Progression & Difficulty)
   description: >
-    The classic RSL experience, updated with new difficulty settings and a bit more challenge
+    The classic RSL experience, updated with new difficulty settings and a bit more challenge.<br>
+    Each of the four Logic Tweaks has a 50% chance to be on.
+    A sign in the covered cove on Windfall's northwest side tells you which ones were rolled.
   inherit:
     - default_progression
   weights:
@@ -257,10 +268,6 @@ default_both:
     - name: starting_gear
       indiv_weights:
         - !!python/tuple [["Telescope", "Ballad of Gales", "Song of Passing"], "100%"]
-    - name: always_double_magic
-      weight: 70%
-    - name: totg_tablet_from_start
-      weight: 10%
     # One roll for the whole set: 70% start one item short of every trade threshold.
     # Boko Baba Seeds and Red Chu Jelly have no trade, so they stay at 0.
     - name: starting_spoils
