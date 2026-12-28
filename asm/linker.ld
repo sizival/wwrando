@@ -6,6 +6,7 @@ setLoadError__12daItemBase_cFv = 0x80068738;
 execItemGet__FUc = 0x800c2dfc;
 fopAcM_createItemForTrBoxDemo__FP4cXyziiiP5csXyzP4cXyz = 0x800261E8;
 fopAcM_createDisappear__FP10fopAc_ac_cP4cXyzUcUcUc = 0x80027A9C;
+fopAcM_createIball__FP4cXyziiP5csXyzi = 0x8002777C;
 item_func_sword__Fv = 0x800c3ad4;
 item_func_shield__Fv = 0x800c3b94;
 item_func_mirror_shield__Fv = 0x800c3bd4;
