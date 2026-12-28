@@ -44,6 +44,9 @@ class SettingsRandomizer(BaseRandomizer):
         for weight_info in self.weights(self.options.random_settings_preset):
             for set_opt, set_val in weight_info.roll(self.rng).items():
                 self.options[set_opt] = set_val
+        for weight_info in self.weights(self.options.random_settings_preset):
+            for set_opt, set_val in weight_info.resolve(self.options).items():
+                self.options[set_opt] = set_val
 
     @override
     def _save(self):
