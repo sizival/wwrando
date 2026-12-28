@@ -192,6 +192,10 @@ class OptionWeight:
         values, weights = zip(*self.choices)
         return {self.name: rng.choices(values, weights)[0]}
 
+    def resolve(self, options: Options) -> dict:
+        """Determines options that depend on what the other entries rolled. Called after every entry was rolled."""
+        return {}
+
     @property
     def display_choices(self) -> list[Choice] | list[tuple[Choice, "OptionWeight"]]:
         if not self.choices:
@@ -410,6 +414,78 @@ class DisabledOptionWeight(OptionWeight, characteristic_key="disable"):
             return f"\t{self.name}: (determined by other options)\n"
         else:
             return ""
+
+
+class ConditionalOptionWeight(OptionWeight, characteristic_key="enabled_if"):
+    """Turns a toggle on only when other options have certain values, instead of rolling it.
+    The condition is the name of a toggle, or {any: [...]}, {all: [...]} or {not: ...}, which can be nested.
+    """
+
+    condition: str | dict
+
+    def __init__(self, *, name: str, condition: str | dict):
+        self.condition = condition
+        super().__init__(name=name, choices=[])
+
+    @override
+    @classmethod
+    def from_yaml(cls, yaml_entry, /, section: str) -> "ConditionalOptionWeight":
+        name = yaml_entry.get("name")
+        condition = yaml_entry["enabled_if"]
+        if set(yaml_entry.keys()) != {"name", "enabled_if"}:
+            raise MalformedWeightsFile("Conditional entries need exactly a name and enabled_if", name=name, section=section)
+        for opt in (name, *cls._names_in(condition, name, section)):
+            if opt not in Options.by_name() or Options.by_name()[opt].type is not bool:
+                raise MalformedWeightsFile(f"Not a known toggle: {opt}", name=name, section=section)
+        return ConditionalOptionWeight(name=name, condition=condition)
+
+    @classmethod
+    def _names_in(cls, condition, name, section) -> list[str]:
+        if isinstance(condition, str):
+            return [condition]
+        if isinstance(condition, dict) and len(condition) == 1:
+            (kind, arg), = condition.items()
+            if kind == "not":
+                return cls._names_in(arg, name, section)
+            if kind in ("any", "all") and isinstance(arg, list) and arg:
+                return [n for c in arg for n in cls._names_in(c, name, section)]
+        raise MalformedWeightsFile(f"Invalid condition: {condition}", name=name, section=section)
+
+    @property
+    def depends_on(self) -> list[str]:
+        return self._names_in(self.condition, self.name, "")
+
+    @override
+    def roll(self, rng: random.Random) -> dict:
+        return {}
+
+    @override
+    def resolve(self, options: Options) -> dict:
+        def check(condition) -> bool:
+            if isinstance(condition, str):
+                return options[condition]
+            (kind, arg), = condition.items()
+            if kind == "not":
+                return not check(arg)
+            return (any if kind == "any" else all)(check(c) for c in arg)
+
+        return {self.name: check(self.condition)}
+
+    def describe(self, format_name=str) -> str:
+        def text(condition, nested=True) -> str:
+            if isinstance(condition, str):
+                return format_name(condition)
+            (kind, arg), = condition.items()
+            if kind == "not":
+                return f"{text(arg)} off"
+            out = (" or " if kind == "any" else " AND ").join(text(c) for c in arg)
+            return f"({out})" if nested else out
+
+        return f"On with {text(self.condition, nested=False)}"
+
+    @override
+    def spoiler_log_line(self) -> str:
+        return f"\t{self.name}: {self.describe()}\n"
 
 
 class CombinationOptionWeight(OptionWeight, characteristic_key="indiv_weights"):

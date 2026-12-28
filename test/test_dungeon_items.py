@@ -70,6 +70,7 @@ def test_key_shuffle_with_dungeons_not_progression(
   options = Options()
   enable_all_progression_location_options(options)
   options.progression_dungeons = False
+  options.required_bosses = False
   options.shuffle_small_keys = shuffle_small_keys
   options.shuffle_big_keys = shuffle_big_keys
   rando = dry_rando_with_options(options)

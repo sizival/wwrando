@@ -1527,6 +1527,38 @@ def add_hint_signs(self: WWRandomizer):
   bomb_flowers[1].y_rot = 0x2000
   bomb_flowers[1].save_changes()
 
+def add_logic_tweaks_sign(self: WWRandomizer):
+  # Add a sign to the back of the covered cove on Windfall that tells the player how random settings rolled each logic tweak.
+  new_message_id = 852
+  msg = self.bmg.add_new_message(new_message_id)
+  msg.text_box_type = TextBoxType.WOOD
+  msg.initial_draw_type = 1 # Instant initial message speed
+  msg.construct_string_from_parts(self.bfn, [
+    "The \\{1A 06 FF 00 00 01}winds of change\\{1A 06 FF 00 00 00} blow across the Great Sea.",
+    "The \\{1A 06 FF 00 00 01}power of magic\\{1A 06 FF 00 00 00} has been \\{1A 06 FF 00 00 03}doubled\\{1A 06 FF 00 00 00}."
+      if self.options.always_double_magic else
+      "The \\{1A 06 FF 00 00 01}power of magic\\{1A 06 FF 00 00 00} is \\{1A 06 FF 00 00 03}split in two\\{1A 06 FF 00 00 00}.",
+    "The path to \\{1A 06 FF 00 00 01}Dragon Roost Cavern\\{1A 06 FF 00 00 00} has been \\{1A 06 FF 00 00 03}opened\\{1A 06 FF 00 00 00}."
+      if self.options.open_drc else
+      "The path to \\{1A 06 FF 00 00 01}Dragon Roost Cavern\\{1A 06 FF 00 00 00} is \\{1A 06 FF 00 00 03}obstructed\\{1A 06 FF 00 00 00}.",
+    "The \\{1A 06 FF 00 00 01}Servants of the Tower\\{1A 06 FF 00 00 00} have \\{1A 06 FF 00 00 03}already been guided\\{1A 06 FF 00 00 00} to their places of truth."
+      if self.options.totg_tablet_from_start else
+      "The \\{1A 06 FF 00 00 01}Servants of the Tower\\{1A 06 FF 00 00 00} lie \\{1A 06 FF 00 00 03}dormant\\{1A 06 FF 00 00 00}.",
+    "The \\{1A 06 FF 00 00 03}power of the sun\\{1A 06 FF 00 00 00} has touched the rays of the \\{1A 06 FF 00 00 01}Light Arrows\\{1A 06 FF 00 00 00}."
+      if self.options.sunlight_arrows else
+      "The way to Jalhalla \\{1A 06 FF 00 00 03}cannot be opened\\{1A 06 FF 00 00 00} by the \\{1A 06 FF 00 00 01}Light Arrows\\{1A 06 FF 00 00 00}.",
+  ])
+  
+  dzr = self.get_arc("files/res/Stage/sea/Room11.arc").get_file("room.dzr", DZx)
+  sign = dzr.add_entity(ACTR)
+  sign.name = "Kanban"
+  sign.params = new_message_id
+  sign.x_pos = -1541
+  sign.y_pos = 23.4
+  sign.z_pos = -201870
+  sign.y_rot = 0x9C00 # Facing the mouth of the cove
+  dzr.save_changes()
+
 def prevent_door_boulder_softlocks(self: WWRandomizer):
   # DRC has a couple of doors that are blocked by boulders on one side.
   # This is an issue if the player sequence breaks and goes backwards - when they open the door Link will be stuck walking into the boulder forever and the player will have no control.

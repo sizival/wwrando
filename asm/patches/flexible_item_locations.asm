@@ -1491,6 +1491,44 @@ blue_chuchu_create_death_item_if_blue:
   beq blue_chuchu_create_death_item
   b fopAcM_createDisappear__FP10fopAc_ac_cP4cXyzUcUcUc
 
+
+; Enemies that are frozen and shattered, or killed with Light Arrows, never reach their own death code.
+; Instead, the enemy_ice function (shared by many enemies) deletes them and creates their drop directly by calling fopAcM_createIball.
+; So we also need to replace both of those calls when the enemy is a Blue ChuChu, or else it would drop a vanilla Blue Chu Jelly.
+.org 0x8001C3E0 ; In enemy_ice, when an enemy finishes dying to Light Arrows
+  bl blue_chuchu_create_enemy_ice_item
+.org 0x8001CABC ; In enemy_ice, when a frozen enemy shatters
+  bl blue_chuchu_create_enemy_ice_item
+
+.org @NextFreeSpace
+.global blue_chuchu_create_enemy_ice_item
+blue_chuchu_create_enemy_ice_item:
+  ; r3 is the position, r7 is stealItemBitNo, and r30 is the enemy that died.
+  lis r11, blue_chuchu_shuffle_enabled@ha
+  lbz r11, blue_chuchu_shuffle_enabled@l(r11)
+  cmpwi r11, 0
+  beq blue_chuchu_enemy_ice_vanilla ; Shuffle disabled.
+  
+  lha r11, 8 (r30) ; Process name
+  cmpwi r11, 0xCF ; ChuChu
+  bne blue_chuchu_enemy_ice_vanilla
+  lbz r11, 0x2F0 (r30) ; behaviorType from cc_class
+  cmpwi r11, 3 ; Blue ChuChu
+  bne blue_chuchu_enemy_ice_vanilla
+  
+  ; stealItemBitNo must be 1-23 to index into blue_chuchu_item_ids.
+  cmpwi r7, 1
+  blt blue_chuchu_enemy_ice_vanilla
+  cmpwi r7, 23
+  bgt blue_chuchu_enemy_ice_vanilla
+  
+  mr r4, r3 ; pos
+  mr r3, r30 ; actor
+  b blue_chuchu_create_death_item
+
+blue_chuchu_enemy_ice_vanilla:
+  b fopAcM_createIball__FP4cXyziiP5csXyzi
+
 .close
 
 

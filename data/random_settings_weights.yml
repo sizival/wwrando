@@ -5,7 +5,10 @@ default_progression:
   description: >
     Randomize all progression settings, with classic weights from RSL season 1.<br>
     Convenience tweaks, difficulty settings and number of hints are not randomized, 
-    letting you customize for an easier or harder experience
+    letting you customize for an easier or harder experience.<br>
+    Each of the four Logic Tweaks has a 50% chance to be on.
+    A sign in the covered cove on Windfall indicates the on/off status of each.<br>
+    Ten of the Miscellaneous Dev Features are only on when the settings they affect are rolled on, so they can be used as clues.
   weights:
     - name: dungeons_combo
       tree:
@@ -79,7 +82,8 @@ default_progression:
         - !!python/tuple [{ shuffle_small_keys: Own Dungeon, shuffle_big_keys: Own Dungeon }, 60%]
     - name: shuffle_maps_and_compasses
       choices:
-        Start With: 1
+        Start With: 80%
+        Own Dungeon: 20%
     - name: progression_rupee_dungeon
       weight: 30%
     - name: progression_rupee_overworld
@@ -88,8 +92,45 @@ default_progression:
       weight: 70%
     - name: progression_orca_minigame
       weight: 0
+    # Logic tweaks. The rolled values are written on a sign on Windfall, see tweaks.add_logic_tweaks_sign.
+    - name: always_double_magic
+      weight: 50%
     - name: open_drc
       weight: 50%
+    - name: totg_tablet_from_start
+      weight: 50%
+    - name: sunlight_arrows
+      weight: 50%
+    # Dev features that are only on when the settings they affect were rolled on.
+    - name: rainbow_rupee_progress
+      enabled_if: progression_expensive_purchases
+    - name: wallet_fill_behavior
+      enabled_if:
+        any: [progression_expensive_purchases, progression_triforce_charts]
+    - name: speedup_tingle_jail
+      enabled_if:
+        any:
+          - progression_free_gifts
+          - progression_island_puzzles
+          - progression_rupee_overworld
+          - progression_misc
+          - progression_triforce_charts
+          - all: [progression_mail, progression_dungeons, progression_expensive_purchases]
+    - name: kamo_any_moon_phase
+      enabled_if: progression_long_sidequests
+    - name: fix_auction
+      enabled_if:
+        all: [progression_expensive_purchases, progression_minigames]
+    - name: shorten_mail_minigame
+      enabled_if: progression_minigames
+    - name: skip_drc_plat_cs
+      enabled_if: progression_dungeons
+    - name: add_drops
+      enabled_if: progression_big_octos_gunboats
+    - name: quick_gohma
+      enabled_if: progression_dungeons
+    - name: simplified_triforce_chart_deciphering
+      enabled_if: progression_triforce_charts
     - name: randomize_dungeon_entrances
       weight: 50%
     - name: randomize_secret_cave_entrances
@@ -153,6 +194,10 @@ default_progression:
         !!python/tuple [hoho_hint_shards]: 25%
         !!python/tuple [korl_hints_swords]: 25%
         !!python/tuple [kreeb_hints_bows]: 50%
+    # Managed but never rolled, so that the user can't turn it on. It can't be used together with hoho_hint_shards.
+    - name: hoho_hints
+      disable:
+      managed: true
     - name: hint_importance
       weight: 100%
     - name: num_extra_starting_items
@@ -169,12 +214,14 @@ default_progression:
     - name: starting_gear
       indiv_weights:
         - !!python/tuple [["Telescope", "Ballad of Gales", "Song of Passing"], "100%"]
-        - !!python/tuple [!!python/name:logic.item_types.DUNGEON_NONPROGRESS_ITEMS , "80%"]
 
 default_both:
   name: Default (Progression & Difficulty)
   description: >
-    The classic RSL experience, updated with new difficulty settings and a bit more challenge
+    The classic RSL experience, updated with new difficulty settings and a bit more challenge.<br>
+    Each of the four Logic Tweaks has a 50% chance to be on.
+    A sign in the covered cove on Windfall indicates the on/off status of each.<br>
+    Ten of the Miscellaneous Dev Features are only on when the settings they affect are rolled on, so they can be used as clues.
   inherit:
     - default_progression
   weights:
@@ -230,6 +277,10 @@ default_both:
     # to enforce the RSL rule that skip_rematch_bosses is always on if progression_dungeons is on
     - name: skip_rematch_bosses
       disable:
+    # Gohma is also fought in the boss rematches, which this preset can roll on.
+    - name: quick_gohma
+      enabled_if:
+        any: [progression_dungeons, not: skip_rematch_bosses]
     - name: dungeons_combo
       tree:
         root:
@@ -253,11 +304,6 @@ default_both:
     - name: starting_gear
       indiv_weights:
         - !!python/tuple [["Telescope", "Ballad of Gales", "Song of Passing"], "100%"]
-        - !!python/tuple [!!python/name:logic.item_types.DUNGEON_NONPROGRESS_ITEMS , "80%"]
-    - name: always_double_magic
-      weight: 70%
-    - name: totg_tablet_from_start
-      weight: 10%
     # One roll for the whole set: 70% start one item short of every trade threshold.
     # Boko Baba Seeds and Red Chu Jelly have no trade, so they stay at 0.
     - name: starting_spoils
@@ -362,7 +408,8 @@ guest_ofc2000alex:
         - !!python/tuple [{ shuffle_small_keys: Own Dungeon, shuffle_big_keys: Own Dungeon }, 70%]
     - name: shuffle_maps_and_compasses
       choices:
-        Start With: 1
+        Start With: 80%
+        Own Dungeon: 20%
     - name: progression_rupee_dungeon
       weight: 0
     - name: progression_rupee_overworld
@@ -426,6 +473,10 @@ guest_ofc2000alex:
       choices:
         !!python/tuple ["hoho_hints"]: 50%
         !!python/tuple ["korl_hints"]: 50%
+    # Managed but never rolled, so that the user can't turn it on. It can't be used together with hoho_hints.
+    - name: hoho_hint_shards
+      disable:
+      managed: true
     - name: num_extra_starting_items
       choices:
         0: 45%
@@ -440,7 +491,6 @@ guest_ofc2000alex:
     - name: starting_gear
       indiv_weights:
         - !!python/tuple [["Telescope", "Ballad of Gales"], 100%]
-        - !!python/tuple [!!python/name:logic.item_types.DUNGEON_NONPROGRESS_ITEMS , 80%]
     - name: num_path_hints
       choices:
         2: 1/3
@@ -577,7 +627,8 @@ pairings:
         - !!python/tuple [{ shuffle_small_keys: Own Dungeon, shuffle_big_keys: Own Dungeon, randomize_dungeon_entrances: True }, 50%]
     - name: shuffle_maps_and_compasses
       choices:
-        Start With: 1
+        Start With: 80%
+        Own Dungeon: 20%
     - name: free rupees on the ground
       combo: [progression_rupee_dungeon, progression_rupee_overworld]
       choices:
@@ -598,6 +649,10 @@ pairings:
       choices:
         !!python/tuple [hoho_hint_shards]: 50%
         !!python/tuple [korl_hints_swords]: 50%
+    # Managed but never rolled, so that the user can't turn it on. It can't be used together with hoho_hint_shards.
+    - name: hoho_hints
+      disable:
+      managed: true
     - name: whatever's left
       tree:
         root:
@@ -632,6 +687,14 @@ pairings:
               [randomize_miniboss_entrances, randomize_secret_cave_entrances, randomize_secret_cave_inner_entrances]
             choices:
               !!python/tuple []: 1
+    # When starting_gear is randomized, randomized_gear is also managed by the settings randomizer
+    # and cannot be set by the user anymore
+    - name: randomized_gear
+      disable:
+      managed: true
+    - name: starting_gear
+      indiv_weights:
+        - !!python/tuple [["Telescope", "Ballad of Gales", "Song of Passing"], "100%"]
 
 season_roulette:
   display_order: 100

@@ -6,7 +6,7 @@ from options.base_options import Option
 from options.wwrando_options import RandomSettingsPreset
 
 from .data import RANDOM_SETTINGS_PRESETS, WEIGHT_DATA
-from .weights import MalformedWeightsFile, OptionWeight
+from .weights import ConditionalOptionWeight, MalformedWeightsFile, OptionWeight
 
 
 class WeightSet(list[OptionWeight]):
@@ -39,5 +39,9 @@ def parse_weight_data(raw_data: dict[str, Any] = WEIGHT_DATA) -> dict[RandomSett
             if optweight.name in weights[section] and not weights[section][optweight.name].overridable:
                 raise MalformedWeightsFile("Redeclaration of an option", name=optweight.name, section=section)
             weights[section][optweight.name] = optweight
+        conditional = {w.name: w for w in weights[section].values() if isinstance(w, ConditionalOptionWeight)}
+        for w in conditional.values():
+            if chained := conditional.keys() & set(w.depends_on):
+                raise MalformedWeightsFile(f"Condition depends on other conditional options: {chained}", name=w.name, section=section)
 
     return {sect: WeightSet(namedvals.values()) for sect, namedvals in weights.items()}

@@ -7,7 +7,7 @@ from wwr_ui.qt_init import load_ui_file
 
 from options.base_options import Option
 from options.wwrando_options import Options
-from options.randomized.weights import Choice, OptionWeight, format_weight
+from options.randomized.weights import Choice, ConditionalOptionWeight, OptionWeight, format_weight
 from options.randomized.weight_sets import WeightSet
 from wwrando_paths import RANDO_ROOT_PATH
 
@@ -151,6 +151,12 @@ class RSWeightsWindow(QDialog):
         """
 
         for line in weights:
+            if isinstance(line, ConditionalOptionWeight):
+                text += (
+                    f'<tr><td valign="middle" class="first last">{self.format_random_settings_choice(line)}</td>'
+                    f'<td colspan="2" class="first last">{line.describe(self.format_random_settings_choice)}</td></tr>\n'
+                )
+                continue
             if len(line.display_choices) == 0:
                 continue
 
