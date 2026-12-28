@@ -1,6 +1,13 @@
 
+import pytest
 from wwrando import make_argparser
+from wwr_ui import randomizer_window
 from wwr_ui.randomizer_window import WWRandomizerWindow
+
+# Opening and changing the window saves the settings, so don't let the tests overwrite the user's real settings.txt.
+@pytest.fixture(autouse=True)
+def temp_settings_path(tmp_path, monkeypatch):
+  monkeypatch.setattr(randomizer_window, "SETTINGS_PATH", str(tmp_path / "settings.txt"))
 
 def make_rando_window() -> WWRandomizerWindow:
   args = make_argparser().parse_args(args=[])
