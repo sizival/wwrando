@@ -308,7 +308,7 @@ class Options(BaseOptions):
       "The door to Puppet Ganon will not unlock until you've defeated all of these bosses. Nothing in dungeons for other bosses will ever be required.",
   )
   prioritize_required_bosses: bool = option(
-    default=False,
+    default=True,
     description="Guarantees that each required boss's Heart Container location will contain a progress item.",
   )
   chest_type_matches_contents: bool = option(
@@ -444,28 +444,28 @@ class Options(BaseOptions):
     description="Places hints on Stone Tablets. 30 Stone tablets have been added at various places in the game, read them to get hints.",
   )
   num_item_hints: int = option(
-    default=0,
+    default=2,
     minimum=0,
     maximum=15,
     description="The number of item hints that will be placed. Item hints tell you which area contains a particular progress item in this seed.<br>"
       "If multiple hint placement options are selected, the hint count will be split evenly among the placement options.",
   )
   num_location_hints: int = option(
-    default=6,
+    default=8,
     minimum=0,
     maximum=15,
     description="The number of location hints that will be placed. Location hints tell you what item is at a specific location in this seed.<br>"
       "If multiple hint placement options are selected, the hint count will be split evenly among the placement options.",
   )
   num_barren_hints: int = option(
-    default=5,
+    default=6,
     minimum=0,
     maximum=15,
     description="The number of barren hints that will be placed. Barren hints tell you that an area does not contain any required items in this seed.<br>"
       "If multiple hint placement options are selected, the hint count will be split evenly among the placement options.",
   )
   num_path_hints: int = option(
-    default=3,
+    default=6,
     minimum=0,
     maximum=15,
     description="The number of path hints that will be placed. Path hints tell you that an area contains an item that is required to reach a particular goal in this seed.<br>"
@@ -698,7 +698,7 @@ class Options(BaseOptions):
     description="Amount of extra heart containers that you start with.",
   )
   starting_joy_pendant: int = option(
-    default=0,
+    default=20,
     minimum=0,
     maximum=99,
     description="Amount of Joy Pendants to start with.<br>"
@@ -719,14 +719,14 @@ class Options(BaseOptions):
       "This is a convenience setting and does not affect the logic.",
   )
   starting_golden_feather: int = option(
-    default=0,
+    default=19,
     minimum=0,
     maximum=99,
     description="Amount of Golden Feathers to start with.<br>"
       "This is a convenience setting and does not affect the logic.",
   )
   starting_knights_crest: int = option(
-    default=10,
+    default=9,
     minimum=0,
     maximum=99,
     description="Amount of Knight's Crests to start with.<br>"
@@ -819,7 +819,7 @@ class Options(BaseOptions):
       "Slightly speed up the cutscene that plays when Link approaches jailed Tingle's bars."
     )
   fix_auction: bool = option(
-    default=False,
+    default=True,
     description="Remove RNG from the auction by fixing the cycle to increasing price order.<br>"
       "The prizes for each auction will be displayed on the auction flyer inside the House of Wealth."
     )
