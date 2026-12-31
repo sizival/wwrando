@@ -789,6 +789,7 @@ season_roulette:
         - fix_auction
         - quick_gohma
         - simplified_triforce_chart_deciphering
+        - keep_duplicates_in_logic
       choices:
         - !!python/tuple [
             {
@@ -896,6 +897,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -1005,6 +1007,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -1123,6 +1126,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -1239,6 +1243,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -1364,6 +1369,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -1489,6 +1495,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -1598,6 +1605,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/60 # 6 presets
           ]
@@ -1707,6 +1715,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/60 # 6 presets
           ]
@@ -1816,6 +1825,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/60 # 6 presets
           ]
@@ -1925,6 +1935,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/60 # 6 presets
           ]
@@ -2034,6 +2045,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/60 # 6 presets
           ]
@@ -2143,6 +2155,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/60 # 6 presets
           ]
@@ -2252,6 +2265,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -2361,6 +2375,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -2470,6 +2485,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]

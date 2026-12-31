@@ -1249,10 +1249,10 @@ class Ui_MainWindow(object):
 
         self.layout_dev_features.addWidget(self.quick_gohma, 4, 1, 1, 1)
 
-        self.widget_19 = QWidget(self.dev_features_groupbox)
-        self.widget_19.setObjectName(u"widget_19")
+        self.keep_duplicates_in_logic = QCheckBox(self.dev_features_groupbox)
+        self.keep_duplicates_in_logic.setObjectName(u"keep_duplicates_in_logic")
 
-        self.layout_dev_features.addWidget(self.widget_19, 4, 3, 1, 1)
+        self.layout_dev_features.addWidget(self.keep_duplicates_in_logic, 4, 3, 1, 1)
 
         self.layout_mila_speedup = QHBoxLayout()
         self.layout_mila_speedup.setObjectName(u"layout_mila_speedup")
@@ -1620,7 +1620,8 @@ class Ui_MainWindow(object):
         QWidget.setTabOrder(self.always_skip_triforce_cutscene, self.add_drops)
         QWidget.setTabOrder(self.add_drops, self.quick_gohma)
         QWidget.setTabOrder(self.quick_gohma, self.simplified_triforce_chart_deciphering)
-        QWidget.setTabOrder(self.simplified_triforce_chart_deciphering, self.do_not_generate_spoiler_log)
+        QWidget.setTabOrder(self.simplified_triforce_chart_deciphering, self.keep_duplicates_in_logic)
+        QWidget.setTabOrder(self.keep_duplicates_in_logic, self.do_not_generate_spoiler_log)
         QWidget.setTabOrder(self.do_not_generate_spoiler_log, self.dry_run)
         QWidget.setTabOrder(self.dry_run, self.randomize_settings)
         QWidget.setTabOrder(self.randomize_settings, self.random_settings_preset)
@@ -1795,6 +1796,7 @@ class Ui_MainWindow(object):
         self.sunlight_arrows.setText(QCoreApplication.translate("MainWindow", u"Sunlight Arrows", None))
         self.dev_features_groupbox.setTitle(QCoreApplication.translate("MainWindow", u"Miscellaneous Dev Features", None))
         self.quick_gohma.setText(QCoreApplication.translate("MainWindow", u"Quick Gohma", None))
+        self.keep_duplicates_in_logic.setText(QCoreApplication.translate("MainWindow", u"Keep Duplicates in Logic", None))
         self.label_for_mila_speedup.setText(QCoreApplication.translate("MainWindow", u"Mila Speedup", None))
         self.mila_speedup.setItemText(0, QCoreApplication.translate("MainWindow", u"None", None))
         self.mila_speedup.setItemText(1, QCoreApplication.translate("MainWindow", u"Shortened", None))

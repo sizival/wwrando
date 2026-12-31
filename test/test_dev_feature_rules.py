@@ -21,7 +21,7 @@ COIN_FLIPS = [
 UNMANAGED_TOGGLES = [
   "kamo_any_moon_phase", "fix_auction", "shorten_mail_minigame", "simplified_triforce_chart_deciphering",
   "split_interdungeon_warps_by_required", "remove_ballad_of_gales_warp_in_cutscene", "speedup_lenzos_assistant",
-  "always_skip_triforce_cutscene",
+  "always_skip_triforce_cutscene", "keep_duplicates_in_logic",
 ]
 UNMANAGED = [*UNMANAGED_TOGGLES, "mila_speedup"]
 

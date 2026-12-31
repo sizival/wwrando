@@ -517,6 +517,11 @@ class Options(BaseOptions):
     description="Place the Rainbow Rupee into the progress item pool. This means that it will be found in a progress location. If CTMC is enabled, it will be in a metal chest.<br>"
       "This setting has no effect on the logic.",
   )
+  keep_duplicates_in_logic: bool = option(
+    default=False,
+    description="When this option is selected, all duplicates of certain progressive items will be placed in progress locations when at least one is considered a progress item.<br>"
+      "These progressive items include Blue Chu Jellies, TotG Small Keys, Empty Bottles, Progressive Magic Meters, Progressive Quivers, Progressive Shields, and Progressive Wallets.",
+  )
   #endregion
   
   #region Tweaks

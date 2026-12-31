@@ -294,3 +294,41 @@ def test_exclude_location_and_check_hints():
   for hints_for_placement in rando.hints.hints_per_placement.values():
     all_hints += hints_for_placement
   assert all(hint.place not in locations_to_exclude for hint in all_hints)
+
+def get_items_in_metal_chests_at_nonprogress_locations(rando: WWRandomizer):
+  _, nonprogress_locations = rando.logic.get_progress_and_non_progress_locations()
+  nonprogress_locations = {*nonprogress_locations, *rando.boss_reqs.banned_locations}
+  return [
+    (location_name, item_name)
+    for location_name, item_name in rando.logic.done_item_locations.items()
+    if location_name in nonprogress_locations and rando.items.get_ctmc_chest_type_for_item(item_name) == 2
+  ]
+
+def make_options_with_duplicates_to_spare(**kwargs):
+  # Leave plenty of nonprogress locations for extra copies of progress items to end up in.
+  return Options(
+    progression_minigames=False, progression_long_sidequests=False, progression_spoils_trading=False,
+    progression_expensive_purchases=False, progression_rupee_overworld=False,
+    **kwargs,
+  )
+
+def test_keep_duplicates_in_logic_disabled():
+  rando = dry_rando_with_options(make_options_with_duplicates_to_spare(keep_duplicates_in_logic=False))
+  rando.randomize_all()
+  assert rando.logic.all_progress_items.count("Empty Bottle") == 1
+  assert rando.logic.all_nonprogress_items.count("Empty Bottle") == 3
+  assert get_items_in_metal_chests_at_nonprogress_locations(rando)
+
+def test_keep_duplicates_in_logic_enabled():
+  rando = dry_rando_with_options(make_options_with_duplicates_to_spare(keep_duplicates_in_logic=True))
+  rando.randomize_all()
+  assert rando.logic.all_progress_items.count("Empty Bottle") == 4
+  assert not set(rando.logic.all_progress_items) & set(rando.logic.all_nonprogress_items)
+  assert not get_items_in_metal_chests_at_nonprogress_locations(rando)
+
+def test_keep_duplicates_in_logic_does_not_keep_unneeded_items():
+  # Nothing needs a Bomb Bag upgrade here, so both copies should still be nonprogress.
+  rando = dry_rando_with_options(Options(keep_duplicates_in_logic=True))
+  rando.randomize_all()
+  assert "Progressive Bomb Bag" not in rando.logic.all_progress_items
+  assert rando.items.get_ctmc_chest_type_for_item("Progressive Bomb Bag") == 0

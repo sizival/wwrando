@@ -109,6 +109,7 @@ def enable_all_options(options: Options):
   options.always_double_magic = True
   
   options.rainbow_rupee_progress = True
+  options.keep_duplicates_in_logic = True
   
   options.do_not_generate_spoiler_log = False
   
