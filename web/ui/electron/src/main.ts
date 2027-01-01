@@ -55,7 +55,7 @@ async function createApp() {
 
   //Browser Window common options
   let browserOptions = { 
-    icon: path.join(__dirname, '../src/assets/icon/png/64x64.png'), 
+    icon: path.join(__dirname, '../src/assets/icon/png/512x512.png'),
     title: 'WW Randomizer GUI', 
     opacity: 1.00, 
     backgroundColor: '#000000', 
@@ -104,7 +104,7 @@ async function createApp() {
     browserOptions["titleBarStyle"] = 'hiddenInset'; //macOS uses titleBarStyle to maintain a native feel with the finder menu and shortcuts users expect
 
     //Alter the dock icon on macOS and make it bounce to indicate activity until the browser window is created
-    app.dock.setIcon(path.join(__dirname, '../src/assets/icon/png/64x64.png'));
+    app.dock.setIcon(browserOptions.icon);
     app.dock.bounce("critical");
   }
   else {

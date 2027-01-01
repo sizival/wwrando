@@ -69,6 +69,7 @@
       }
     ],
     "win": {
+      "icon": "electron/src/assets/icon/win/wwr_electron_icon3.png.ico",
       "target": [
         {
           "target": "nsis",
@@ -85,10 +86,12 @@
       "menuCategory": true
     },
     "linux": {
+      "icon": "electron/src/assets/icon/png",
       "target": "tar.gz",
       "executableName": "oot-randomizer-gui"
     },
     "mac": {
+      "icon": "electron/src/assets/icon/mac/wwr_electron_icon3.png.icns",
       "target": "dmg",
       "category": "public.app-category.utilities"
     },
