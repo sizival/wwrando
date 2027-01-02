@@ -1,0 +1,223 @@
+<div class="dual-list-wrapper" [style.height]="compact() ? null : height">
+
+  <!-- Hex string input - only show if enabled -->
+  @if (valueIsHexString && enableHexString) {
+    <form>
+      <input name="hexString" matInput class="hexTextInput" type="text" [maxlength]="500" fieldSize="small" [readonly]="disabled"
+        (focus)="hexInputFocusIn()" (focusout)="hexInputFocusOut()" [(ngModel)]="currentHexString">
+    </form>
+  }
+
+  @if (compact()) {
+    <div class="list-header">
+      <div class="list-switcher" role="group" aria-label="Item lists">
+        <button type="button" [attr.aria-pressed]="activeList === 'available'" [attr.aria-controls]="id + '-available'"
+          (click)="activeList = 'available'">Available</button>
+        <button type="button" [attr.aria-pressed]="activeList === 'selected'" [attr.aria-controls]="id + '-selected'"
+          (click)="activeList = 'selected'">Selected ({{ confirmed.list.length }})</button>
+      </div>
+      @if (settingTooltip) {
+        <button type="button" class="wwr-setting-info" aria-label="About this setting"
+          [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}"
+          windowManagerPopoverTrigger="click" windowManagerPopoverAnchor="host" windowManagerPopoverPlacement="top-end"></button>
+      }
+    </div>
+  }
+
+  <div class="dual-list" [ngClass]="{
+    'dual-list-withTagFilterOneNoPreset': tagFilter && !presets && !coDependentFilters && !enableCoDependentFilters,
+    'dual-list-withTagFilterMultiPreset': tagFilter && presets && coDependentFilters && enableCoDependentFilters,
+    'dual-list-withHexString': valueIsHexString && enableHexString
+  }">
+
+    <div class="listbox" [style.order]="direction() ? 1 : 2" [id]="id + '-available'"
+      [class.is-inactive]="compact() && activeList !== 'available'"
+      [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}"
+      [windowManagerPopoverTrigger]="!compact() && settingTooltip ? 'click' : 'noop'"
+      windowManagerPopoverAnchor="host" [windowManagerPopoverPlacement]="direction() ? 'right' : 'left'">
+
+      <!-- Preset selector - only show if enabled -->
+      @if (presets && enablePresets) {
+        <span class="comboBoxLabel">{{presets.text}}</span>
+        <div class="select-wrapper">
+          <mat-select multiple placeholder="None" class="selectXSmall"
+            [attr.data-options-list-class]="'wwr-generator-options-list'"
+            [panelClass]="'wwr-generator-options-panel'"
+            [disabled]="disabled"
+            (valueChange)="selectedPresetListChange($event)"
+            [(value)]="selectedPresets">
+            <mat-select-trigger>{{getMultipleSelectLabel(presets)}}</mat-select-trigger>
+            @for (option of presets.presets; track option; let optionIndex = $index) {
+              <mat-option [value]="option">{{option}}</mat-option>
+            }
+          </mat-select>
+        </div>
+      }
+
+      @if (!compact()) {
+        <div class="buttonBox">
+          <button mat-flat-button type="button" name="addBtn" class="btn btn-primary btn-block switchButton" (click)="moveItem(available, confirmed)" [ngClass]="direction() ? 'point-right' : 'point-left'" [disabled]="available.pick.length === 0">
+            {{format.add}}
+          </button>
+          <button mat-flat-button type="button" class="btn btn-primary pull-left" (click)="selectAll(available)" [disabled]="disabled || isAllSelected(available)">
+            {{format.all}}
+          </button>
+          <button mat-flat-button type="button" class="btn btn-default pull-right" (click)="selectNone(available)" [disabled]="!isAnySelected(available)">
+            {{format.none}}
+          </button>
+        </div>
+      }
+
+      @if (filter) {
+        <form class="filter">
+          <!-- Simple tag filter (original guiListbox behavior) -->
+          @if (!enableCoDependentFilters) {
+            @if (tagFilter) {
+              <mat-select class="tagFilterSelect" [(value)]="selectedTag" (valueChange)="onFilterChange()" size="xsmall"
+                [attr.data-options-list-class]="'wwr-generator-options-list'"
+                [panelClass]="'wwr-generator-options-panel'">
+                @for (tag of tagFilter; track tag; let tagIndex = $index) {
+                  <mat-option [value]="tag">{{tag}}</mat-option>
+                }
+              </mat-select>
+            }
+          }
+          <!-- Complex tag filter (WWR behavior) -->
+          @if (enableCoDependentFilters) {
+            @for (filter of tagFilter; track filter; let itemIndex = $index) {
+              <div class="form-filter-box">
+                @if (filter.tags) {
+                  <span class="comboBoxLabel">{{filter.text}}</span>
+                }
+                @if (filter.tags) {
+                  <mat-select class="tagFilterSelect" [(value)]="selectedTag[filter.name]" (valueChange)="onFilterChange()" size="xsmall" [disabled]="disabled"
+                    [attr.data-options-list-class]="'wwr-generator-options-list'"
+                    [panelClass]="'wwr-generator-options-panel'">
+                    @for (tag of filter.tags; track tag; let tagIndex = $index) {
+                      <mat-option [value]="tag">{{tag}}</mat-option>
+                    }
+                  </mat-select>
+                }
+              </div>
+            }
+          }
+          <input matInput [disabled]="disabled || available.list.length === 0" class="form-control" name="filterSource" aria-label="Search available items"
+            [placeholder]="compact() ? 'Search available items' : ''" [readonly]="disabled" [(ngModel)]="available.picker" (ngModelChange)="onFilter(available)">
+        </form>
+      }
+
+      @if (compact()) {
+        <ng-container *ngTemplateOutlet="selectionActions; context: { $implicit: available }"></ng-container>
+      }
+
+      <div class="record-picker" [ngClass]="{
+        'pickerWithTagFilter': tagFilter && !enableCoDependentFilters,
+        'pickerWithTagFilterOneNoPreset': tagFilter && !presets && !coDependentFilters && enableCoDependentFilters,
+        'pickerWithTagFilterMultiNoPreset': tagFilter && !presets && coDependentFilters && enableCoDependentFilters,
+        'pickerWithTagFilterMultiPreset': tagFilter && presets && coDependentFilters && enableCoDependentFilters
+      }">
+        <ul [ngClass]="{over:available.dragOver}" (drop)="drop($event, confirmed)" (dragover)="allowDrop($event, available)" (dragleave)="dragLeave()">
+          @for (item of available.sift; track item; let idx = $index) {
+            @let picked = isItemSelected(available.pick, item);
+            <li (click)="disabled ? null : selectItem(available.pick, item); shiftClick($event, idx, available, item)" [ngClass]="{selected: picked, disabled: disabled}" [draggable]="!compact() && !disabled && format.draggable"
+              (dragstart)="drag($event, item, available)" (dragend)="dragEnd(available)"
+              (pointerenter)="item._tooltip ? onTooltipPointerEnter($event, popover) : null"
+              (pointerleave)="item._tooltip ? onTooltipPointerLeave(popover) : null"
+              [windowManagerPopover]="item._tooltip ? tooltipComponent : null" [windowManagerPopoverContext]="item._tooltip ? {tooltip: item._tooltip} : null" [windowManagerPopoverTrigger]="'noop'" [windowManagerPopoverPlacement]="item._tooltip ? getTooltipPlacement('available') : null" #popover="windowManagerPopover">
+              @if (compact()) {
+                <button type="button" class="record-option" [attr.aria-pressed]="picked" [disabled]="disabled">{{ item._name }}</button>
+              } @else {
+                <label>{{ item._name }}</label>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+      @if (compact()) {
+        <ng-container *ngTemplateOutlet="transferAction; context: { source: available, target: confirmed, label: format.add }"></ng-container>
+      }
+    </div>
+
+    <div class="listbox" [style.order]="direction() ? 2 : 1" [id]="id + '-selected'"
+      [class.is-inactive]="compact() && activeList !== 'selected'"
+      [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}"
+      [windowManagerPopoverTrigger]="!compact() && settingTooltip ? 'click' : 'noop'"
+      windowManagerPopoverAnchor="host" [windowManagerPopoverPlacement]="direction() ? 'left' : 'right'">
+      @if (!compact()) {
+        <div class="buttonBox" [ngClass]="{
+          'hexPad': valueIsHexString && !presets && enableHexString,
+          'presetPad': !valueIsHexString && presets && enablePresets,
+          'hexPresetsPad': valueIsHexString && presets && enableHexString && enablePresets
+        }">
+          <button mat-flat-button type="button" name="removeBtn" class="btn btn-primary btn-block switchButton" (click)="moveItem(confirmed, available)" [ngClass]="direction() ? 'point-left' : 'point-right'" [disabled]="confirmed.pick.length === 0">
+            {{format.remove}}
+          </button>
+          <button mat-flat-button type="button" class="btn btn-primary pull-left" (click)="selectAll(confirmed)" [disabled]="disabled || isAllSelected(confirmed)">
+            {{format.all}}
+          </button>
+          <button mat-flat-button type="button" class="btn btn-default pull-right" (click)="selectNone(confirmed)" [disabled]="!isAnySelected(confirmed)">
+            {{format.none}}
+          </button>
+        </div>
+      }
+      @if (filter) {
+        <form class="filter">
+          @if (tagFilter && !compact()) {
+            <div [ngClass]="{
+              'tagFilterSelectPadding': tagFilter && !enableCoDependentFilters,
+              'tagFilterSingleSelectPadding': tagFilter && !coDependentFilters && enableCoDependentFilters,
+              'tagFilterMultiSelectPadding': tagFilter && coDependentFilters && enableCoDependentFilters
+            }"></div>
+          }
+          <input matInput [disabled]="disabled || confirmed.list.length === 0" class="form-control" name="filterDestination" aria-label="Search selected items"
+            [placeholder]="compact() ? 'Search selected items' : ''" [readonly]="disabled" [(ngModel)]="confirmed.picker" (ngModelChange)="onFilter(confirmed)">
+        </form>
+      }
+
+      @if (compact()) {
+        <ng-container *ngTemplateOutlet="selectionActions; context: { $implicit: confirmed }"></ng-container>
+      }
+
+      <div class="record-picker" [ngClass]="{
+        'pickerWithTagFilter': tagFilter && !enableCoDependentFilters,
+        'pickerWithTagFilterOneNoPreset': tagFilter && !presets && !coDependentFilters && enableCoDependentFilters,
+        'pickerWithTagFilterMultiNoPreset': tagFilter && !presets && coDependentFilters && enableCoDependentFilters,
+        'pickerWithTagFilterMultiPreset': tagFilter && presets && coDependentFilters && enableCoDependentFilters
+      }">
+        <ul [ngClass]="{over:confirmed.dragOver}" (drop)="drop($event, available)" (dragover)="allowDrop($event, confirmed)" (dragleave)="dragLeave()">
+          @for (item of confirmed.sift; track item; let idx = $index) {
+            @let picked = isItemSelected(confirmed.pick, item);
+            <li #itmConf (click)="disabled ? null : selectItem(confirmed.pick, item); shiftClick($event, idx, confirmed, item)" [ngClass]="{selected: picked, disabled: disabled}" [draggable]="!compact() && !disabled && format.draggable"
+              (dragstart)="drag($event, item, confirmed)" (dragend)="dragEnd(confirmed)"
+              (pointerenter)="item._tooltip ? onTooltipPointerEnter($event, popoverConf) : null"
+              (pointerleave)="item._tooltip ? onTooltipPointerLeave(popoverConf) : null"
+              [windowManagerPopover]="item._tooltip ? tooltipComponent : null" [windowManagerPopoverContext]="item._tooltip ? {tooltip: item._tooltip} : null" [windowManagerPopoverTrigger]="'noop'" [windowManagerPopoverPlacement]="item._tooltip ? getTooltipPlacement('confirmed') : null" #popoverConf="windowManagerPopover">
+              @if (compact()) {
+                <button type="button" class="record-option" [attr.aria-pressed]="picked" [disabled]="disabled">{{ item._name }}</button>
+              } @else {
+                <label>{{ item._name }}</label>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+      @if (compact()) {
+        <ng-container *ngTemplateOutlet="transferAction; context: { source: confirmed, target: available, label: format.remove }"></ng-container>
+      }
+    </div>
+  </div>
+</div>
+
+<ng-template #selectionActions let-list>
+  <div class="selection-actions">
+    <button type="button" (click)="selectAll(list)" [disabled]="disabled || list.pick.length === list.sift.length">Select all</button>
+    <button type="button" (click)="selectNone(list)" [disabled]="disabled || !isAnySelected(list)">Clear selection</button>
+  </div>
+</ng-template>
+
+<ng-template #transferAction let-source="source" let-target="target" let-label="label">
+  <button mat-flat-button type="button" class="transfer-action" (click)="moveItem(source, target)"
+    [disabled]="disabled || source.pick.length === 0">
+    {{ label }}{{ source.pick.length ? ' ' + source.pick.length : '' }} {{ source.pick.length === 1 ? 'item' : 'items' }}
+  </button>
+</ng-template>

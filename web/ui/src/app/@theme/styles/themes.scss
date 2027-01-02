@@ -1,0 +1,83 @@
+@use 'sass:map';
+@use 'theme.wwr-dark' as dark;
+@use 'theme.wwr-light' as light;
+
+$wwr-theme-fallbacks: (
+  color-danger: #d12,
+  color-danger-500: #d12,
+  color-white: #fff,
+  font-size-sm: 0.8rem,
+  layout-bg: color-basic-700,
+  sidebar-height: 100vh,
+  sidebar-width: 16rem,
+);
+
+@function wwr-resolve-theme-value($theme, $value, $seen: ()) {
+  @if map.has-key($theme, $value) and not map.has-key($seen, $value) {
+    @return wwr-resolve-theme-value(
+      $theme,
+      map.get($theme, $value),
+      map.set($seen, $value, true)
+    );
+  }
+
+  @return $value;
+}
+
+@function wwr-theme($key) {
+  @return var(--wwr-#{$key});
+}
+
+@mixin wwr-theme-properties($theme) {
+  $resolved-theme: map.merge($wwr-theme-fallbacks, $theme);
+
+  @each $key, $value in $resolved-theme {
+    --wwr-#{$key}: #{wwr-resolve-theme-value($resolved-theme, $value)};
+  }
+}
+
+@mixin wwr-theme-variables() {
+  .wwr-theme-wwr-dark {
+    @include wwr-theme-properties(dark.$wwr-dark-theme);
+  }
+
+  .wwr-theme-wwr-light {
+    @include wwr-theme-properties(light.$wwr-light-theme);
+  }
+}
+
+// Transitional mixins keep existing component styles intact while their
+// values come from project-owned CSS variables.
+@mixin wwr-install() {
+  @content;
+}
+
+@mixin wwr-install-component() {
+  @content;
+}
+
+@mixin wwr-theme-global() {}
+
+@mixin wwr-for-theme($theme) {
+  @content;
+}
+
+@mixin wwr-ltr($property, $value) {
+  #{$property}: $value;
+}
+
+@mixin wwr-rtl($property, $value) {}
+
+@mixin media-breakpoint-down($breakpoint) {
+  $breakpoints: (
+    xl: 1200px,
+    md: 992px,
+    sm: 768px,
+    is: 576px,
+    xs: 480px,
+  );
+
+  @media (max-width: map.get($breakpoints, $breakpoint)) {
+    @content;
+  }
+}

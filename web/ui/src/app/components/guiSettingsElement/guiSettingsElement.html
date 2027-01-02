@@ -1,0 +1,422 @@
+@let showSettingInfo = !!settingTooltip && app.singleColumnSettings;
+
+<ng-template #settingInfo let-label>
+  <button type="button" class="wwr-setting-info" [attr.aria-label]="'About ' + label"
+    [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}"
+    windowManagerPopoverTrigger="click" windowManagerPopoverAnchor="host" windowManagerPopoverPlacement="top-end"></button>
+</ng-template>
+
+@switch (subSetting ? subSetting.type : setting.type) {
+  <!--Toggle-->
+  @case ('Checkbutton') {
+    @let invertDisplayValue = (subSetting ?? setting).invert_display_value === true;
+    <div [class.toggle-with-info]="showSettingInfo">
+      <mat-slide-toggle name="toggle-{{setting.name}}" [disabled]="!visibilitySettingsMap[setting.name]" labelPosition="after"
+        [ngModel]="invertDisplayValue ? !assignmentSettingsMap[assignmentSettingName] : assignmentSettingsMap[assignmentSettingName]"
+        (ngModelChange)="assignmentSettingsMap[assignmentSettingName] = invertDisplayValue ? !$event : $event; app.checkVisibility(assignmentSettingsMap[assignmentSettingName], setting, app.findOption(setting.options, assignmentSettingsMap[assignmentSettingName]))"
+        [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}" [windowManagerPopoverTrigger]="settingTooltip && !showSettingInfo ? 'hint' : 'noop'" [windowManagerPopoverOffset]="8" windowManagerPopoverPlacement="right" windowManagerPopoverAdjustment="counterclockwise">{{settingText}}</mat-slide-toggle>
+      @if (showSettingInfo) {
+        <ng-container *ngTemplateOutlet="settingInfo; context: { $implicit: settingText }"></ng-container>
+      }
+    </div>
+  }
+  <!--Radio-->
+  @case ('Radiobutton') {
+    @if (!skipLabel) {
+      <p class="radioGroupLabel" [ngClass]="{'disabled': !visibilitySettingsMap[setting.name]}">{{settingText}}</p>
+    }
+    <mat-radio-group name="radio-{{setting.name}}" [disabled]="!visibilitySettingsMap[setting.name]" labelPosition="after" [(ngModel)]="assignmentSettingsMap[assignmentSettingName]" (ngModelChange)="app.checkVisibility($event, setting, app.findOption(setting.options, $event))"
+      [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}" [windowManagerPopoverTrigger]="settingTooltip && settingTooltip.length > 0 ? 'hint' : 'noop'" windowManagerPopoverPlacement="top" windowManagerPopoverAdjustment="clockwise">
+      @for (option of setting.options; track option; let optionIndex = $index) {
+        <mat-radio-button class="radioButton" [value]="option.name">
+          {{option.text}}
+        </mat-radio-button>
+      }
+    </mat-radio-group>
+  }
+  <!--Combo-->
+  @case ('Combobox') {
+    @if (!skipLabel && section.is_colors && assignmentSettingsMap[assignmentSettingName] === 'Custom Color' && global.generator_customColorMap[setting.name].length > 0) {
+      <span class="comboBoxLabel" [class.disabled]="!visibilitySettingsMap[setting.name]">{{settingText}} ({{global.generator_customColorMap[setting.name]}})</span>
+    }
+    @if (!skipLabel && (!section.is_colors || assignmentSettingsMap[assignmentSettingName] !== 'Custom Color' || global.generator_customColorMap[setting.name].length === 0)) {
+      <span class="comboBoxLabel" [class.disabled]="!visibilitySettingsMap[setting.name]">{{settingText}}</span>
+    }
+    <div [ngClass]="{'selectContainerWithInfo': showSettingInfo}">
+      <!--Custom Color Picker for Cosmetics-->
+      @if (section.is_colors) {
+        <div class="colorPickerContainer">
+          <input #refColorPicker [(colorPicker)]="global.generator_customColorMap[setting.name]"
+            cpAlphaChannel="disabled" cpOutputFormat="hex" cpUseRootViewContainer="true"
+            cpAddColorButton="true" [cpPresetColors]="['#fff', '#000']"
+            cpMaxPresetColorsLength="5"
+            (colorPickerClose)="app.afterSettingChange(true)" />
+        </div>
+      }
+      <!--Combobox-->
+      <mat-select class="selectXSmall"
+        [attr.data-options-list-class]="'wwr-generator-options-list'"
+        [panelClass]="'wwr-generator-options-panel'"
+        [class.select-colors]="section.is_colors"
+        [disabled]="!visibilitySettingsMap[setting.name]"
+        [(value)]="assignmentSettingsMap[assignmentSettingName]"
+        (valueChange)="app.checkVisibility($event, setting, app.findOption(setting.options, $event), refColorPicker ? refColorPicker : null)"
+        [windowManagerPopover]="tooltipComponent"
+        [windowManagerPopoverContext]="{tooltip: settingTooltip}"
+        [windowManagerPopoverTrigger]="settingTooltip && !showSettingInfo ? 'click' : 'noop'"
+        [windowManagerPopoverPlacement]="'right'"
+        [windowManagerPopoverAdjustment]="'horizontal'"
+        size="xsmall">
+        @for (option of setting.options; track option; let optionIndex = $index) {
+          <mat-option [value]="option.name">{{option.text}}</mat-option>
+        }
+      </mat-select>
+      @if (showSettingInfo) {
+        <ng-container *ngTemplateOutlet="settingInfo; context: { $implicit: settingText }"></ng-container>
+      }
+    </div>
+    @if (setting.show_choice_description) {
+      @let selected = app.findOption(setting.options, assignmentSettingsMap[assignmentSettingName]);
+      @if (selected?.tooltip) {
+        <p class="choice-description" [innerHTML]="selected.tooltip"></p>
+      }
+    }
+  }
+  <!--Indexed Combo-->
+  @case ('IndexCombobox') {
+    @for (subItem of setting.index_text; track subItem; let subItemIndex = $index) {
+      @if (!skipLabel) {
+        <span class="comboBoxLabel" [class.disabled]="!visibilitySettingsMap[setting.name]">{{subItem}}</span>
+      }
+      <div [ngClass]="{'selectContainerWithInfo': showSettingInfo}">
+        <!--Indexed Combobox-->
+        <mat-select class="selectXSmall"
+          [attr.data-options-list-class]="'wwr-generator-options-list'"
+          [panelClass]="'wwr-generator-options-panel'"
+          [disabled]="!visibilitySettingsMap[setting.name]"
+          [(value)]="assignmentSettingsMap[assignmentSettingName][subItemIndex]"
+          (valueChange)="app.checkVisibility($event, setting, app.findOption(setting.options, $event), null)"
+          [windowManagerPopover]="tooltipComponent"
+          [windowManagerPopoverContext]="{tooltip: settingTooltip}"
+          [windowManagerPopoverTrigger]="settingTooltip && !showSettingInfo ? 'click' : 'noop'"
+          [windowManagerPopoverPlacement]="'right'"
+          [windowManagerPopoverAdjustment]="'horizontal'"
+          size="xsmall">
+          @for (option of setting.options; track option; let optionIndex = $index) {
+            <mat-option [value]="option.name">{{option.text}}</mat-option>
+          }
+        </mat-select>
+        @if (showSettingInfo) {
+          <ng-container *ngTemplateOutlet="settingInfo; context: { $implicit: subItem }"></ng-container>
+        }
+      </div>
+    }
+  }
+  <!--Multiple Select-->
+  @case ('MultipleSelect') {
+    @if (!skipLabel) {
+      <span class="comboBoxLabel" [class.disabled]="!visibilitySettingsMap[setting.name]">
+        {{settingText}}
+      </span>
+    }
+    <div class="select-wrapper" [ngClass]="{'selectContainerWithInfo': showSettingInfo}">
+      <mat-select multiple placeholder="None" class="selectXSmall"
+        [attr.data-options-list-class]="'wwr-generator-options-list'"
+        [panelClass]="'wwr-generator-options-panel'"
+        [disabled]="!visibilitySettingsMap[setting.name]"
+        [(value)]="assignmentSettingsMap[assignmentSettingName]"
+        (valueChange)="app.checkVisibility($event, setting, app.findOption(setting.options, $event))"
+        [windowManagerPopover]="tooltipComponent"
+        [windowManagerPopoverContext]="{tooltip: settingTooltip}"
+        [windowManagerPopoverTrigger]="settingTooltip && !showSettingInfo ? 'click' : 'noop'"
+        [windowManagerPopoverPlacement]="'right'"
+        [windowManagerPopoverAdjustment]="'horizontal'">
+        @if (assignmentSettingsMap[assignmentSettingName].length !== setting.options.length && assignmentSettingsMap[assignmentSettingName].length > 2) {
+          <mat-select-trigger>Selected: {{assignmentSettingsMap[assignmentSettingName].length}}</mat-select-trigger>
+        }
+        @if (assignmentSettingsMap[assignmentSettingName].length === setting.options.length) {
+          <mat-select-trigger>All</mat-select-trigger>
+        }
+        @for (option of setting.options; track option; let optionIndex = $index) {
+          <mat-option [value]="option.name">{{option.text}}</mat-option>
+        }
+      </mat-select>
+      @if (showSettingInfo) {
+        <ng-container *ngTemplateOutlet="settingInfo; context: { $implicit: settingText }"></ng-container>
+      }
+    </div>
+  }
+  <!--Scale-->
+  @case ('Scale') {
+    <div class="slider-header">
+      @if (!skipLabel && (!setting.size || setting.size === 'small' || setting.size === 'medium')) {
+        <span class="numberTextInputLabel" [ngClass]="{'disabled': !visibilitySettingsMap[setting.name]}">{{settingText}}:</span>
+      }
+      @if (!skipLabel && setting.size === 'full') {
+        <p class="numberTextInputLabel" [ngClass]="{'disabled': !visibilitySettingsMap[setting.name]}">{{settingText}}</p>
+      }
+      <input class="slider-value-input"
+        matInput
+        [disabled]="!visibilitySettingsMap[setting.name]"
+        type="text"
+        [maxlength]="setting.max_length ? setting.max_length : setting.max ? setting.max.toString().length : 6"
+        fieldSize="small"
+        (focus)="app.inputFocusIn(setting.name, subSetting ? subSetting.name : null)"
+        (focusout)="app.numberInputFocusOut(setting, true, subSetting)"
+        [(ngModel)]="assignmentSettingsMap[assignmentSettingName]"
+        [windowManagerPopover]="tooltipComponent"
+        [windowManagerPopoverContext]="{tooltip: settingTooltip}"
+        [windowManagerPopoverTrigger]="settingTooltip && settingTooltip.length > 0 ? 'hint' : 'noop'" windowManagerPopoverPlacement="right" windowManagerPopoverAdjustment="counterclockwise">
+    </div>
+    <div class="slider-container">
+      <mat-slider class="mat-slider"
+        [min]="setting.min"
+        [max]="setting.max"
+        step="1"
+        [disabled]="!visibilitySettingsMap[setting.name]"
+        [windowManagerPopover]="tooltipComponent"
+        [windowManagerPopoverContext]="{tooltip: settingTooltip}"
+        [windowManagerPopoverTrigger]="settingTooltip && settingTooltip.length > 0 ? 'hint' : 'noop'"
+        windowManagerPopoverPlacement="bottom"
+        windowManagerPopoverAdjustment="counterclockwise"
+        [discrete]="true"
+        [showTickMarks]="true">
+        <input matSliderThumb
+          [value]="assignmentSettingsMap[assignmentSettingName]"
+          (valueChange)="assignmentSettingsMap[assignmentSettingName] = $event; app.afterSettingChange()">
+      </mat-slider>
+    </div>
+  }
+  <!--Text Input-->
+  @case ('Textinput') {
+    @if (!skipLabel && (!setting.size || setting.size === 'small' || setting.size === 'medium')) {
+      <span class="numberTextInputLabel" [class.disabled]="!visibilitySettingsMap[setting.name]">{{settingText}}:</span>
+    }
+    @if (!skipLabel && setting.size === 'full') {
+      <p class="numberTextInputLabel" [ngClass]="{'disabled': !visibilitySettingsMap[setting.name]}">{{settingText}}</p>
+    }
+    <input class="numberTextInput" [disabled]="!visibilitySettingsMap[setting.name]" [ngClass]="{numberTextInputSmall: setting.size === 'small', numberTextInputMedium: setting.size === 'medium', numberTextInputFull: setting.size === 'full'}" matInput type="text" [maxlength]="setting.max_length ? setting.max_length : 260" fieldSize="small"
+      (focus)="app.inputFocusIn(setting.name, subSetting ? subSetting.name : null)" (focusout)="app.inputFocusOut(setting.name, false, undefined, subSetting ? subSetting.name : null)" [(ngModel)]="assignmentSettingsMap[assignmentSettingName]" [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}" [windowManagerPopoverTrigger]="settingTooltip && settingTooltip.length > 0 ? 'hint' : 'noop'" windowManagerPopoverPlacement="right" windowManagerPopoverAdjustment="counterclockwise">
+  }
+  <!--Text Box-->
+  @case ('Textbox') {
+    @if (!skipLabel && (!setting.size || setting.size === 'small' || setting.size === 'medium')) {
+      <span class="numberTextInputLabel" [ngClass]="{'disabled': !visibilitySettingsMap[setting.name]}">{{settingText}}</span>
+    }
+    @if (!skipLabel && setting.size === 'full') {
+      <p class="numberTextInputLabel" [ngClass]="{'disabled': !visibilitySettingsMap[setting.name]}">{{settingText}}</p>
+    }
+  }
+  <!--Number-->
+  @case ('Numberinput') {
+    @if (!skipLabel && (!setting.size || setting.size === 'small' || setting.size === 'medium')) {
+      <span class="numberTextInputLabel" [class.disabled]="!visibilitySettingsMap[setting.name]">{{settingText}}:</span>
+    }
+    @if (!skipLabel && setting.size === 'full') {
+      <p class="numberTextInputLabel" [ngClass]="{'disabled': !visibilitySettingsMap[setting.name]}">{{settingText}}</p>
+    }
+    <input class="numberTextInput numberInput" [disabled]="!visibilitySettingsMap[setting.name]" [ngClass]="{numberTextInputSmall: setting.size === 'small', numberTextInputMedium: setting.size === 'medium', numberTextInputFull: setting.size === 'full'}" matInput type="text" [maxlength]="setting.max_length ? setting.max_length : setting.max ? setting.max.toString().length : 6" fieldSize="small"
+      (focus)="app.inputFocusIn(setting.name, subSetting ? subSetting.name : null)" (focusout)="app.numberInputFocusOut(setting, true, subSetting)" [(ngModel)]="assignmentSettingsMap[assignmentSettingName]" [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}" [windowManagerPopoverTrigger]="settingTooltip && settingTooltip.length > 0 ? 'hint' : 'noop'" windowManagerPopoverPlacement="right" windowManagerPopoverAdjustment="counterclockwise">
+  }
+  <!--Button-->
+  @case ('Button') {
+    <button class="settingButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" (click)="this[setting.function](setting, assignmentSettingsMap, assignmentSettingName, settingDefault, settingText, settingTooltip, $event)">{{dynamicSettingText}}</button>
+  }
+  <!--Persistent custom model select-->
+  @case ('CustomModel') {
+    @if (!skipLabel) {
+      <p class="ioInputLabel" [ngClass]="{'disabled': !visibilitySettingsMap[setting.name]}">{{settingText}}</p>
+    }
+    <div class="customModelPicker">
+      <input class="ioInputWeb" matInput [disabled]="!visibilitySettingsMap[setting.name] || customModelBusy" readonly type="text" maxlength="260" fieldSize="small" [ngModel]="customModelDisplayName()"
+        [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}" [windowManagerPopoverTrigger]="settingTooltip && settingTooltip.length > 0 ? 'hint' : 'noop'" windowManagerPopoverPlacement="top" windowManagerPopoverAdjustment="clockwise"
+        ngfDrop [accept]="fileAccept(setting)" (fileChange)="selectCustomModel($event)">
+      <div class="fileInputPickerActions">
+        <button class="ioInputBrowseButton" [disabled]="!visibilitySettingsMap[setting.name] || customModelBusy" mat-flat-button status="info" size="small"
+        ngfSelect [accept]="fileAccept(setting)" (fileChange)="selectCustomModel($event)">Browse</button>
+        <button class="ioInputBrowseButton" [disabled]="!visibilitySettingsMap[setting.name] || customModelBusy" mat-flat-button status="info" size="small" (click)="clearCustomModel()">Clear</button>
+      </div>
+    </div>
+    @if (customModelBusy) {
+      <p class="customModelStatus">Loading custom model…</p>
+    }
+    @if (customModelError) {
+      <p class="customModelStatus customModelStatusError">{{customModelError}}</p>
+    }
+  }
+  <!--File Select-->
+  @case ('Fileinput') {
+    @if (!skipLabel) {
+      <p class="ioInputLabel" [ngClass]="{'disabled': !visibilitySettingsMap[setting.name]}">{{settingText}}</p>
+    }
+    <!--Electron-->
+    @if (global.getGlobalVar('electronAvailable')) {
+      <input class="ioInput" matInput [disabled]="!visibilitySettingsMap[setting.name]" type="text" maxlength="260" fieldSize="small"
+        (focus)="app.inputFocusIn(setting.name, subSetting ? subSetting.name : null)" (focusout)="app.inputFocusOut(setting.name, false, undefined, subSetting ? subSetting.name : null)" [(ngModel)]="assignmentSettingsMap[assignmentSettingName]"
+        [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}" [windowManagerPopoverTrigger]="settingTooltip && settingTooltip.length > 0 ? 'hint' : 'noop'" windowManagerPopoverPlacement="top" windowManagerPopoverAdjustment="clockwise">
+      <button class="ioInputBrowseButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" (click)="app.browseForFile(setting)">Browse</button>
+    }
+    <!--Web-->
+    @if (!global.getGlobalVar('electronAvailable')) {
+      <div class="fileInputPicker">
+        <!--Visible: Drag Enabled-->
+        @if (visibilitySettingsMap[setting.name]) {
+          <input class="ioInputWeb" matInput [disabled]="!visibilitySettingsMap[setting.name]" readonly type="text" maxlength="260" fieldSize="small" [ngModel]="app.getVariableType(assignmentSettingsMap[assignmentSettingName]) === 'string' ? assignmentSettingsMap[assignmentSettingName] : assignmentSettingsMap[assignmentSettingName].name"
+            (ngModelChange)="app.afterSettingChange()" [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}" [windowManagerPopoverTrigger]="settingTooltip && settingTooltip.length > 0 ? 'hint' : 'noop'" windowManagerPopoverPlacement="top" windowManagerPopoverAdjustment="clockwise" ngfDrop [accept]="fileAccept(setting)" [(file)]="assignmentSettingsMap[assignmentSettingName]">
+        }
+        <!--Not Visible: Drag Disabled-->
+        @if (!visibilitySettingsMap[setting.name]) {
+          <input class="ioInputWeb" matInput [disabled]="!visibilitySettingsMap[setting.name]" readonly type="text" maxlength="260" fieldSize="small" [ngModel]="app.getVariableType(assignmentSettingsMap[assignmentSettingName]) === 'string' ? assignmentSettingsMap[assignmentSettingName] : assignmentSettingsMap[assignmentSettingName].name"
+            (ngModelChange)="app.afterSettingChange()" [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}" [windowManagerPopoverTrigger]="settingTooltip && settingTooltip.length > 0 ? 'hint' : 'noop'" windowManagerPopoverPlacement="top" windowManagerPopoverAdjustment="clockwise">
+        }
+        <div class="fileInputPickerActions">
+          <button class="ioInputBrowseButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" ngfSelect [accept]="fileAccept(setting)" [(file)]="assignmentSettingsMap[assignmentSettingName]">Browse</button>
+          <button class="ioInputBrowseButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" (click)="assignmentSettingsMap[assignmentSettingName] = ''">Clear</button>
+        </div>
+      </div>
+    }
+  }
+  <!--Directory Select-->
+  @case ('Directoryinput') {
+    @if (!skipLabel) {
+      <p class="ioInputLabel" [ngClass]="{'disabled': !visibilitySettingsMap[setting.name]}">{{settingText}}</p>
+    }
+    <!--Electron-->
+    @if (global.getGlobalVar('electronAvailable')) {
+      <input class="ioInput" matInput [disabled]="!visibilitySettingsMap[setting.name]" type="text" maxlength="260" fieldSize="small"
+        (focus)="app.inputFocusIn(setting.name, subSetting ? subSetting.name : null)" (focusout)="app.inputFocusOut(setting.name, false, undefined, subSetting ? subSetting.name : null)" [(ngModel)]="assignmentSettingsMap[assignmentSettingName]"
+        [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}" [windowManagerPopoverTrigger]="settingTooltip && settingTooltip.length > 0 ? 'hint' : 'noop'" windowManagerPopoverPlacement="top" windowManagerPopoverAdjustment="clockwise">
+      <button class="ioInputBrowseButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" (click)="app.browseForDirectory(setting)">Browse</button>
+    }
+    <!--Web-->
+    @if (!global.getGlobalVar('electronAvailable')) {
+      <input class="ioInputWeb" matInput [disabled]="!visibilitySettingsMap[setting.name]" readonly type="text" maxlength="260" fieldSize="small" [ngModel]="app.getVariableType(assignmentSettingsMap[assignmentSettingName]) === 'string' ? assignmentSettingsMap[assignmentSettingName] : assignmentSettingsMap[assignmentSettingName].name"
+        (ngModelChange)="app.afterSettingChange()" [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}" [windowManagerPopoverTrigger]="settingTooltip && settingTooltip.length > 0 ? 'hint' : 'noop'" windowManagerPopoverPlacement="top" windowManagerPopoverAdjustment="clockwise" (dragover)="app.onDirectoryDragOverWeb($event, setting)" (drop)="app.onDirectoryDropWeb($event, setting)">
+      <!--Desktop supports directory picker, mobile only a file picker-->
+      @if (global.getGlobalVar('webSupportDirectoryPicker')) {
+        <input #refHiddenDirectoryInput class="ioHiddenInputWeb" type="file" webkitdirectory multiple (change)="app.onDirectorySelectedWeb($event, setting)">
+        <button class="ioInputBrowseButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" (click)="refHiddenDirectoryInput.click()">Browse</button>
+      }
+      @if (!global.getGlobalVar('webSupportDirectoryPicker')) {
+        <input #refHiddenDirectoryInput class="ioHiddenInputWeb" type="file" multiple (change)="app.onDirectorySelectedWeb($event, setting)">
+        <button class="ioInputBrowseButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" (click)="refHiddenDirectoryInput.click()">Browse</button>
+      }
+      <button class="ioInputBrowseButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" (click)="assignmentSettingsMap[assignmentSettingName] = ''">Clear</button>
+    }
+  }
+  <!--Preset Select-->
+  @case ('Presetinput') {
+    <div class="select-wrapper" [ngClass]="{'selectContainerWithInfo': showSettingInfo}">
+      <mat-select #refPresetSelect
+        class="selectXSmall wwr-generator-preset-select"
+        [attr.data-options-list-class]="'wwr-generator-options-list'"
+        [panelClass]="'wwr-generator-options-panel'"
+        [disabled]="!visibilitySettingsMap[setting.name]"
+        [(value)]="assignmentSettingsMap[assignmentSettingName]"
+        [windowManagerPopover]="tooltipComponent"
+        [windowManagerPopoverContext]="{tooltip: settingTooltip}"
+        [windowManagerPopoverTrigger]="settingTooltip && !showSettingInfo ? 'click' : 'noop'"
+        [windowManagerPopoverPlacement]="'start-top'"
+        [windowManagerPopoverAdjustment]="'horizontal'"
+        size="xsmall">
+        @for (presetKey of getPresetArray(); track presetKey; let presetIndex = $index) {
+          <mat-option
+          [value]="presetKey">{{presetKey}}</mat-option>
+        }
+      </mat-select>
+      @if (showSettingInfo) {
+        <ng-container *ngTemplateOutlet="settingInfo; context: { $implicit: settingText }"></ng-container>
+      }
+    </div>
+    <div>
+      <button class="presetButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" (click)="loadPreset()">{{loadButtonText}}</button>
+      <button class="presetButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" (click)="savePreset(refPresetSelect)">Save</button>
+      <button class="presetButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" (click)="deletePreset()">Remove</button>
+    </div>
+    <button class="presetButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" (click)="exportPreset()">Export</button>
+    <input #refImportFileInput class="ioHiddenInputWeb" type="file" accept=".json" multiple (change)="onImportFilesSelected($event)">
+    <button class="presetButton" [disabled]="!visibilitySettingsMap[setting.name]" mat-flat-button status="info" size="small" (click)="importPresets(refImportFileInput)">Import</button>
+  }
+  <!--SearchBox-->
+  @case ('SearchBox') {
+    <wwr-gui-modular-listbox [disabled]="!visibilitySettingsMap[setting.name]"
+      [source]="setting.linked_setting ? setting.options[assignmentSettingsMap[setting.linked_setting]] : setting.options"
+      [(destination)]="assignmentSettingsMap[assignmentSettingName]" (destinationChange)="app.checkVisibility($event, setting)"
+      height="100%" key="name" display="text" filter="true"
+      [tagFilter]="setting.tags && setting.linked_setting ? setting.tags[assignmentSettingsMap[setting.linked_setting]] : setting.tags && setting.tags.length > 0 ? setting.tags : null"
+      [tooltipComponent]="tooltipComponent" tooltip="tooltip" [settingTooltip]="settingTooltip"
+      [enableHexString]="false"
+      [enablePresets]="false"
+      [enableCoDependentFilters]="false"
+      [enableResponsiveDesign]="false"
+      [valueIsHexString]="false">
+    </wwr-gui-modular-listbox>
+  }
+  <!--SearchBox WWR-->
+  @case ('SearchBoxWWR') {
+    <wwr-gui-modular-listbox [disabled]="!visibilitySettingsMap[setting.name]" [source]="setting.options" [(destination)]="assignmentSettingsMap[assignmentSettingName]" (destinationChange)="app.checkVisibility($event, setting)"
+      height="100%" key="name" display="text" valueIsHexString="true" [coDependentFilters]="setting.multi_tags" [presets]="setting.presets && setting.presets.presets && setting.presets.presets.length > 0 ? setting.presets : null" filter="true" [tagFilter]="setting.tags && setting.tags.length > 0 ? setting.tags : null" [tooltipComponent]="tooltipComponent" tooltip="tooltip" [settingTooltip]="settingTooltip"
+      [enableHexString]="true"
+      [enablePresets]="true"
+      [enableCoDependentFilters]="true"
+      [enableResponsiveDesign]="true">
+    </wwr-gui-modular-listbox>
+  }
+  <!--Color Picker RGB-->
+  @case ('Color') {
+    @if (!skipLabel) {
+      <span class="comboBoxLabel rgbColorPickerLabel" [ngClass]="{'disabled': !visibilitySettingsMap[setting.name]}">{{settingText}}</span>
+    }
+    <wwr-gui-color-picker [label]="settingText" [ngClass]="{'disabled': !visibilitySettingsMap[setting.name]}" [disabled]="!visibilitySettingsMap[setting.name]" [(colorValue)]="assignmentSettingsMap[assignmentSettingName]" (colorValueChange)="app.checkVisibility($event, setting)" [colorArraySize]="setting.color_array ? settingDefault.length : null"
+      [tooltipComponent]="tooltipComponent" [tooltip]="settingTooltip">
+    </wwr-gui-color-picker>
+  }
+  <!--Dictionary Single-->
+  @case ('Dictionary') {
+    <span class="comboBoxLabel" [class.disabled]="!visibilitySettingsMap[setting.name]">{{settingText}}</span>
+    <div class="dictionaryFields">
+      @for (keySetting of setting.keys; track keySetting) {
+        <span class="comboBoxLabel" [class.disabled]="!visibilitySettingsMap[setting.name]">{{keySetting.text}}</span>
+        <div class="innerSetting">
+          <wwr-gui-settings-element [app]="app" [section]="section" [sectionSettings]="sectionSettings"
+            [setting]="setting" [subSetting]="generateDictSetting(setting, keySetting)"
+            [assignmentSettingsMap]="assignmentSettingsMap[assignmentSettingName]" [assignmentSettingName]="keySetting.name"
+            [visibilitySettingsMap]="visibilitySettingsMap" [tooltipComponent]="tooltipComponent"
+            [settingDefault]="setting.default" [settingText]="keySetting.text" [settingTooltip]="keySetting.tooltip" [skipLabel]="true">
+          </wwr-gui-settings-element>
+        </div>
+      }
+    </div>
+  }
+<!--Dictionary Linked-->
+@case ('DictionaryLinked') {
+  <mat-radio-group name="radio-linked-{{setting.name}}" [disabled]="!visibilitySettingsMap[setting.name]" labelPosition="after" [(ngModel)]="assignmentSettingsMap[assignmentSettingName]"
+    (ngModelChange)="app.checkVisibility($event, setting)"
+    [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: settingTooltip}" [windowManagerPopoverTrigger]="settingTooltip && settingTooltip.length > 0 ? 'hint' : 'noop'"
+    windowManagerPopoverPlacement="top" windowManagerPopoverAdjustment="clockwise">
+    @for (option of setting.keys; track option; let optionIndex = $index) {
+      <mat-radio-button class="radioButton" [value]="option.name">
+        {{option.text}}
+      </mat-radio-button>
+    }
+    <!--Padding-->
+    <div class="linkedDictAfterRadioPadding"></div>
+    @for (keySetting of setting.options; track keySetting; let keyItemIndex = $index) {
+      @if (keySetting.default[assignmentSettingsMap[assignmentSettingName]] !== null && keySetting.default[assignmentSettingsMap[assignmentSettingName]] !== undefined && (visibilitySettingsMap[keySetting.name] || !keySetting.hide_when_disabled)) {
+        <wwr-gui-settings-element [app]="app" [section]="section" [sectionSettings]="setting.options" [setting]="keySetting"
+          [assignmentSettingsMap]="assignmentSettingsMap[keySetting.name]" [assignmentSettingName]="assignmentSettingsMap[assignmentSettingName]"
+          [visibilitySettingsMap]="evaluateLinkedDictSettingVisibility(keySetting, setting.options, assignmentSettingsMap[assignmentSettingName], visibilitySettingsMap)"
+          [tooltipComponent]="tooltipComponent" [settingDefault]="keySetting.default[assignmentSettingsMap[assignmentSettingName]]" [settingText]="keySetting.text"
+          [settingTooltip]="keySetting.tooltip">
+        </wwr-gui-settings-element>
+        <!--Padding-->
+        @if (app.getNextVisibleSetting(setting.options, keyItemIndex + 1)) {
+          <div class="linkedDictSettingPadding"
+            [ngClass]="{'settingCBPadding': keySetting.type !== 'Checkbutton' && app.getNextVisibleSetting(setting.options, keyItemIndex + 1).type === 'Checkbutton'}">
+          </div>
+        }
+      }
+    }
+  </mat-radio-group>
+}
+}

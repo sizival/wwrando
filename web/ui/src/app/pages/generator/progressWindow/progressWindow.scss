@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.progress-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  mat-progress-bar {
+    flex: 1 1 auto;
+  }
+
+  span {
+    flex: 0 0 42px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-success {
+    --mat-progress-bar-active-indicator-color: #00d68f;
+  }
+
+  .progress-error {
+    --mat-progress-bar-active-indicator-color: #ff3d71;
+  }
+}

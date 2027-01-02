@@ -1,0 +1,186 @@
+[
+  {
+    "name": "do_not_generate_spoiler_log",
+    "text": "Generate Spoiler Log",
+    "tooltip": "Generates a text file listing the locations of all items in this seed. Turning this off also changes item placement.<br><u>Generating a spoiler log is highly recommended even if you don't intend to use it</u>, just in case you get completely stuck.",
+    "invert_display_value": true,
+    "hide_when_disabled": true
+  },
+  {
+    "name": "randomize_settings",
+    "hide_when_disabled": true,
+    "options": [
+      {"name": true, "text": "checked"},
+      {"name": false, "text": "unchecked", "controls_visibility_setting": "random_settings_preset"}
+    ]
+  },
+  {
+    "name": "random_settings_preset",
+    "hide_when_disabled": true,
+    "show_choice_description": true
+  },
+  {
+    "name": "num_extra_starting_items",
+    "text": "Extra Random Starting Items"
+  },
+  {
+    "name": "starting_pohs",
+    "text": "Heart Pieces"
+  },
+  {
+    "name": "starting_hcs",
+    "text": "Heart Containers"
+  },
+  {
+    "name": "starting_joy_pendant",
+    "text": "Joy Pendants"
+  },
+  {
+    "name": "starting_skull_necklace",
+    "text": "Skull Necklaces"
+  },
+  {
+    "name": "starting_boko_baba_seed",
+    "text": "Boko Baba Seeds"
+  },
+  {
+    "name": "starting_golden_feather",
+    "text": "Golden Feathers"
+  },
+  {
+    "name": "starting_knights_crest",
+    "text": "Knight's Crests"
+  },
+  {
+    "name": "starting_red_chu_jelly",
+    "text": "Red Chu Jelly"
+  },
+  {
+    "name": "starting_green_chu_jelly",
+    "text": "Green Chu Jelly"
+  },
+  {
+    "name": "starting_blue_chu_jelly",
+    "text": "Blue Chu Jelly"
+  },
+  {
+    "name": "switch_targeting_mode",
+    "text": "Use 'Switch' Targeting Mode"
+  },
+  {
+    "name": "required_bosses",
+    "options": [
+      {"name": true, "text": "checked"},
+      {"name": false, "text": "unchecked", "controls_visibility_setting": "num_required_bosses,prioritize_required_bosses"}
+    ]
+  },
+  {
+    "name": "disable_custom_player_items",
+    "text": "No Custom Items"
+  },
+  {
+    "name": "disable_custom_player_voice",
+    "text": "No Custom Voice"
+  },
+  {
+    "name": "Web.rom_file",
+    "text": "Game ISO",
+    "tooltip": "Your clean NTSC-U Wind Waker ISO disc image",
+    "type": "Fileinput",
+    "default": "",
+    "shared": false,
+    "hide_when_disabled": true,
+    "options": [],
+    "file_types": [{"name": "GameCube ISO Files", "extensions": ["iso"]}]
+  },
+  {
+    "name": "Web.presets",
+    "text": "Preset",
+    "type": "Presetinput",
+    "default": "[New Preset]",
+    "shared": false,
+    "hide_when_disabled": true,
+    "options": []
+  },
+  {
+    "name": "Web.generate_from_file",
+    "text": "Generate From Patch File",
+    "type": "Checkbutton",
+    "default": false,
+    "shared": false,
+    "invisible": true,
+    "options": [
+      {
+        "name": true,
+        "text": "checked",
+        "controls_visibility_tab": "iso_options_tab,randomizer_settings_tab,starting_items_tab,excluded_locations_tab,logic_tricks_tab,advanced_options_tab,convenience_tab",
+        "controls_visibility_setting": "do_not_generate_spoiler_log",
+        "controls_visibility_section": "presets_section,random_settings_section"
+      },
+      {
+        "name": false,
+        "text": "unchecked",
+        "controls_visibility_tab": "player_customization_tab"
+      }
+    ]
+  },
+  {
+    "name": "Web.patch_file",
+    "text": "WWR Patch File",
+    "type": "Fileinput",
+    "default": "",
+    "shared": false,
+    "invisible": true,
+    "options": [],
+    "file_types": [{"name": "WWR Patch Files", "extensions": ["wwr"]}]
+  },
+  {
+    "name": "Web.repatch_cosmetics",
+    "text": "Override Original Cosmetics",
+    "tooltip": "Apply the cosmetic settings selected below instead of the cosmetics stored with the seed.",
+    "type": "Checkbutton",
+    "default": true,
+    "shared": false,
+    "invisible": true,
+    "options": [
+      {"name": true, "text": "checked"},
+      {"name": false, "text": "unchecked", "controls_visibility_section": "custom_player_model_section,camera_targeting_section,appearance_section,sea_companion_section"}
+    ]
+  },
+  {
+    "name": "Web.persist_in_cache",
+    "text": "Persist Files in Cache",
+    "tooltip": "Keep your original ISO in browser storage so it does not need to be selected again",
+    "type": "Checkbutton",
+    "default": true,
+    "shared": false,
+    "invisible": true,
+    "options": [
+      {"name": true, "text": "checked"},
+      {"name": false, "text": "unchecked"}
+    ]
+  },
+  {
+    "name": "Web.custom_player_model",
+    "text": "Custom Player Model",
+    "tooltip": "Select a TWWR custom player model ZIP. The ZIP file should only contain a single model",
+    "type": "CustomModel",
+    "indexed_db_key": "selected-custom-player-model-v1",
+    "default": "",
+    "shared": false,
+    "hide_when_disabled": false,
+    "options": [],
+    "file_types": [{"name": "TWWR Custom Model ZIP File", "extensions": ["zip"]}]
+  },
+  {
+    "name": "Web.custom_player_model_colors",
+    "text": "Custom Model Colors",
+    "type": "Dictionary",
+    "inner_type": "Color",
+    "default": {},
+    "keys": [],
+    "shared": false,
+    "invisible": true,
+    "options": []
+  }
+]

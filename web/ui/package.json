@@ -1,0 +1,172 @@
+{
+  "name": "wwr-electron-gui",
+  "description": "GUI for The Wind Waker Randomizer",
+  "version": "2.0.3",
+  "homepage": "https://github.com/sizival/wwrando",
+  "author": "ZeldaSpeedRuns <zsrstaff@gmail.com>",
+  "main": "electron/dist/main.js",
+  "scripts": {
+    "ng": "ng",
+    "stage-assets": "node scripts/stage-angular-assets.mjs",
+    "pretest": "npm run stage-assets",
+    "test": "ng test",
+    "lint": "ng lint",
+    "preng-dev": "npm run stage-assets",
+    "ng-dev": "ng serve --configuration hmr",
+    "preng-prod": "npm run stage-assets",
+    "ng-prod": "ng build --configuration production --base-href ./",
+    "preng": "npm run stage-assets",
+    "preng-release": "npm run stage-assets",
+    "ng-release": "ng build --base-href ./",
+    "electron-compile": "tsc --p electron",
+    "electron-dev": "electron .",
+    "electron-release": "electron . release",
+    "pack": "tsc --p electron && electron-builder --dir",
+    "dist": "tsc --p electron && electron-builder"
+  },
+  "build": {
+    "appId": "com.wwrandomizer.electrongui",
+    "productName": "The Wind Waker Randomizer",
+    "copyright": "Copyright © 2026 ${author}",
+    "asar": false,
+    "directories": {
+      "output": "installer"
+    },
+    "files": [
+      "**/*",
+      "!src/*",
+      "!bin/*",
+      "!obj/*",
+      "!e2e/*",
+      "!webTest/*",
+      "!dist/index.json",
+      "!electron/src/*.ts",
+      "!electron/tsconfig.json",
+      "!electron/dist/index.json",
+      "!electron/dist/*.map",
+      "!*.{iml,o,hprof,orig,pyc,pyo,rbc,swp,csproj,sln,xproj,bat,njsproj,md}",
+      "!**/*.{iml,o,hprof,orig,pyc,pyo,rbc,swp,csproj,sln,xproj,bat,njsproj,md}",
+      "!.editorconfig",
+      "!angular.json",
+      "!tsconfig.json",
+      "!run.js",
+      "!**/._*",
+      "!**/{.DS_Store,.git,.hg,.svn,CVS,RCS,SCCS,.gitignore,.gitattributes,.bat,.sln,.njsproj,.md}",
+      "!**/{__pycache__,thumbs.db,.flowconfig,.idea,.vs,.nyc_output}",
+      "!**/{appveyor.yml,.travis.yml,circle.yml}",
+      "!**/{npm-debug.log,yarn.lock,.yarn-integrity,.yarn-metadata.json}",
+      "python/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../build",
+        "to": "build",
+        "filter": [
+          "settings_list.json",
+          "presets_default.json",
+          "Presets/**/*"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "electron/src/assets/icon/win/wwr_electron_icon3.png.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "deleteAppDataOnUninstall": false,
+      "allowToChangeInstallationDirectory": false,
+      "menuCategory": true
+    },
+    "linux": {
+      "icon": "electron/src/assets/icon/png",
+      "target": "tar.gz",
+      "executableName": "oot-randomizer-gui"
+    },
+    "mac": {
+      "icon": "electron/src/assets/icon/mac/wwr_electron_icon3.png.icns",
+      "target": "dmg",
+      "category": "public.app-category.utilities"
+    },
+    "dmg": {
+      "internetEnabled": true
+    }
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || ^26.0.0"
+  },
+  "dependencies": {
+    "@angular/animations": "^22.3.2",
+    "@angular/cdk": "^22.3.2",
+    "@angular/cli": "^22.3.0",
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/forms": "^22.3.2",
+    "@angular/language-service": "^22.3.2",
+    "@angular/material": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@angular/platform-browser-dynamic": "^22.3.2",
+    "@angular/router": "^22.3.2",
+    "@electron/remote": "^2.1.3",
+    "@fortawesome/fontawesome-free": "6.7.2",
+    "angular-file": "^4.0.2",
+    "browserslist": "^4.28.8",
+    "core-js": "3.25.5",
+    "crc": "3.8.0",
+    "electron-window-state": "5.0.3",
+    "hammerjs": "2.0.8",
+    "intl": "1.2.5",
+    "ionicons": "4.6.4-1",
+    "jquery": "3.7.1",
+    "jszip": "^3.10.1",
+    "ngx-color-picker": "^20.1.1",
+    "normalize.css": "6.0.0",
+    "pace-js": "1.2.4",
+    "post-robot": "https://github.com/dragonbane0/post-robot/tarball/dad59c1c0f6266d0dd4bd35e0fb7137d45c6c773",
+    "roboto-fontface": "0.10.0",
+    "rxjs": "^7.8.0",
+    "socicon": "3.0.5",
+    "tcp-ping": "0.1.1",
+    "tree-kill": "1.2.2",
+    "ts-node": "7.0.1",
+    "tslib": "^2.6",
+    "typescript": "~6.0.3",
+    "yaml": "^2.9.0",
+    "zone.js": "~0.15.0",
+    "zsr-dual-listbox": "^9.1.0"
+  },
+  "devDependencies": {
+    "@angular-eslint/builder": "^22.1.0",
+    "@angular-eslint/eslint-plugin": "^22.1.0",
+    "@angular-eslint/eslint-plugin-template": "^22.1.0",
+    "@angular-eslint/schematics": "^22.1.0",
+    "@angular-eslint/template-parser": "^22.1.0",
+    "@angular/build": "^22.3.0",
+    "@types/jasmine": "3.6.0",
+    "@types/jasminewd2": "2.0.6",
+    "@types/node": "^22",
+    "angular-eslint": "^22.1.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "eslint": "^10.16.0",
+    "istanbul-lib-instrument": "^6.0.3",
+    "jasmine-core": "3.8.0",
+    "jasmine-spec-reporter": "5.0.2",
+    "karma": "6.4.4",
+    "karma-chrome-launcher": "3.1.1",
+    "karma-coverage-istanbul-reporter": "2.0.6",
+    "karma-jasmine": "4.0.2",
+    "karma-jasmine-html-reporter": "1.5.2",
+    "sass": "^1.90.0",
+    "typescript-eslint": "^8.74.0"
+  }
+}

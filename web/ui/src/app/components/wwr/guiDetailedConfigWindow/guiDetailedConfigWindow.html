@@ -1,0 +1,79 @@
+<window-manager-frame class="wwrGuiDetailedConfig-window" (closeRequested)="cancelDialog()">
+  <div windowManagerTitle>
+    <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+      <div class="dialog-title" style="text-align:center; font-size:1.5em; font-weight:bold;">{{ dialogHeader }}</div>
+      @if (effectiveTooltip) {
+        <div class="info-icon-container">
+          <img class="select-info" />
+          <div class="custom-tooltip" [innerHTML]="effectiveTooltip"></div>
+        </div>
+      }
+    </div>
+  </div>
+  <div windowManagerContent>
+    <div class="tiers-container">
+      @for (tier of tiers; track tier) {
+        <div class="tier-row">
+          <div class="tier-controls">
+            <div class="control-wrapper">
+              <button mat-flat-button color="primary" (click)="addItemToTier(tier.id)" class="add-btn">+</button>
+            </div>
+            @if (enablePriorities) {
+              <div class="control-wrapper">
+                <label class="importance-label">
+                  <input type="checkbox" [(ngModel)]="tier.indicateImportance" class="importance-checkbox">
+                  <span class="checkbox-text">Importance</span>
+                </label>
+              </div>
+            }
+          </div>
+          <div class="tier-locations">
+            <div class="locations-display" (click)="addItemToTier(tier.id)" style="cursor: pointer;">
+              {{ getLocationsDisplay(tier) }}
+            </div>
+            <div class="item-tags-container">
+              @for (item of tier.items; track item) {
+                <div class="item-tag" [title]="getItemLabel(item)">
+                  <span class="item-label">{{ getItemLabel(item) }}</span>
+                  <button mat-flat-button color="warn" (click)="removeItemFromTier(tier.id, item)">&times;</button>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="tier-reorder">
+            @if (enablePriorities) {
+              <div class="control-wrapper">
+                <input matInput type="number" min="0" max="99" [(ngModel)]="tier.hintCount" class="hint-count-input">
+              </div>
+            }
+            @if (showAmount) {
+              <div class="control-wrapper">
+                <input matInput type="number" min="0" max="99" [(ngModel)]="tier.amount" class="hint-count-input">
+              </div>
+            }
+            @if (enableOrdering) {
+              <div class="control-wrapper">
+                <button mat-stroked-button (click)="moveTierUp(tier.id)" [disabled]="tier.order === 0" class="up-btn">↑</button>
+              </div>
+            }
+            @if (enableOrdering) {
+              <div class="control-wrapper">
+                <button mat-stroked-button (click)="moveTierDown(tier.id)" [disabled]="tier.order === tiers.length - 1" class="down-btn">↓</button>
+              </div>
+            }
+            <div class="control-wrapper">
+              <button mat-flat-button color="warn" (click)="removeTier(tier.id)" class="remove-btn">&times;</button>
+            </div>
+          </div>
+        </div>
+      }
+      <div class="add-tier-row">
+        <button mat-flat-button color="primary" (click)="addTier()" class="add-tier-btn">+</button>
+      </div>
+    </div>
+  </div>
+  <div windowManagerActions class="footer-buttons">
+    <button mat-flat-button color="warn" (click)="cancelDialog()">Cancel</button>
+    <button mat-flat-button color="primary" (click)="confirmDialog()">Save</button>
+  </div>
+</window-manager-frame>
