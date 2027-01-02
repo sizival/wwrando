@@ -6,9 +6,7 @@ default_progression:
     Randomize all progression settings, with classic weights from RSL season 1.<br>
     Convenience tweaks, difficulty settings and number of hints are not randomized, 
     letting you customize for an easier or harder experience.<br>
-    Each of the four Logic Tweaks has a 50% chance to be on.
-    A sign in the covered cove on Windfall indicates the on/off status of each.<br>
-    Ten of the Miscellaneous Dev Features are only on when the settings they affect are rolled on, so they can be used as clues.
+    A sign in the covered cove on Windfall indicates the on/off status of each of the four Logic Tweaks.
   weights:
     - name: dungeons_combo
       tree:
@@ -101,36 +99,19 @@ default_progression:
       weight: 50%
     - name: sunlight_arrows
       weight: 50%
-    # Dev features that are only on when the settings they affect were rolled on.
+    # Randomized dev features
     - name: rainbow_rupee_progress
-      enabled_if: progression_expensive_purchases
+      weight: 50%
     - name: wallet_fill_behavior
-      enabled_if:
-        any: [progression_expensive_purchases, progression_triforce_charts]
+      weight: 50%
     - name: speedup_tingle_jail
-      enabled_if:
-        any:
-          - progression_free_gifts
-          - progression_island_puzzles
-          - progression_rupee_overworld
-          - progression_misc
-          - progression_triforce_charts
-          - all: [progression_mail, progression_dungeons, progression_expensive_purchases]
-    - name: kamo_any_moon_phase
-      enabled_if: progression_long_sidequests
-    - name: fix_auction
-      enabled_if:
-        all: [progression_expensive_purchases, progression_minigames]
-    - name: shorten_mail_minigame
-      enabled_if: progression_minigames
+      weight: 50%
     - name: skip_drc_plat_cs
-      enabled_if: progression_dungeons
+      weight: 50%
     - name: add_drops
-      enabled_if: progression_big_octos_gunboats
+      weight: 50%
     - name: quick_gohma
-      enabled_if: progression_dungeons
-    - name: simplified_triforce_chart_deciphering
-      enabled_if: progression_triforce_charts
+      weight: 50%
     - name: randomize_dungeon_entrances
       weight: 50%
     - name: randomize_secret_cave_entrances
@@ -220,8 +201,7 @@ default_both:
   description: >
     The classic RSL experience, updated with new difficulty settings and a bit more challenge.<br>
     Each of the four Logic Tweaks has a 50% chance to be on.
-    A sign in the covered cove on Windfall indicates the on/off status of each.<br>
-    Ten of the Miscellaneous Dev Features are only on when the settings they affect are rolled on, so they can be used as clues.
+    A sign in the covered cove on Windfall indicates the on/off status of each.
   inherit:
     - default_progression
   weights:
@@ -277,10 +257,6 @@ default_both:
     # to enforce the RSL rule that skip_rematch_bosses is always on if progression_dungeons is on
     - name: skip_rematch_bosses
       disable:
-    # Gohma is also fought in the boss rematches, which this preset can roll on.
-    - name: quick_gohma
-      enabled_if:
-        any: [progression_dungeons, not: skip_rematch_bosses]
     - name: dungeons_combo
       tree:
         root:
@@ -813,6 +789,7 @@ season_roulette:
         - fix_auction
         - quick_gohma
         - simplified_triforce_chart_deciphering
+        - keep_duplicates_in_logic
       choices:
         - !!python/tuple [
             {
@@ -920,6 +897,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -1029,6 +1007,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -1147,6 +1126,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -1263,6 +1243,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -1388,6 +1369,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -1513,6 +1495,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -1622,6 +1605,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/60 # 6 presets
           ]
@@ -1731,6 +1715,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/60 # 6 presets
           ]
@@ -1840,6 +1825,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/60 # 6 presets
           ]
@@ -1949,6 +1935,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/60 # 6 presets
           ]
@@ -2058,6 +2045,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/60 # 6 presets
           ]
@@ -2167,6 +2155,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/60 # 6 presets
           ]
@@ -2276,6 +2265,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -2385,6 +2375,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]
@@ -2494,6 +2485,7 @@ season_roulette:
               fix_auction: false,
               quick_gohma: false,
               simplified_triforce_chart_deciphering: false,
+              keep_duplicates_in_logic: false,
             }
             , 1/10
           ]

@@ -950,6 +950,12 @@ class Logic:
     for item_name, num_required in sub_items_needed.items():
       items_needed[item_name] = max(num_required, items_needed.setdefault(item_name, 0))
     
+    if self.options.keep_duplicates_in_logic:
+      # If any copy of an item is needed, keep all copies of it as progress items. Otherwise, with CTMC
+      # on, the extra copies could be in non-wooden chests at nonprogress locations.
+      for item_name, num_required in items_needed.items():
+        items_needed[item_name] = max(num_required, self.all_progress_items.count(item_name))
+    
     useful_items = self.flatten_items_needed_to_item_names(items_needed)
     
     all_progress_items_filtered = []

@@ -1,0 +1,89 @@
+<section class="player-model-preview" [class.player-model-preview--loading]="loading">
+  <header class="player-model-preview__header">
+    <div>
+      <h4>{{model?.name || 'Player model'}}</h4>
+      @if (modelDetails; as details) {
+        <p class="player-model-preview__details" [class.player-model-preview__details--long]="details.length > inlineDetailsCharacterLimit">{{details}}</p>
+        @if (details.length > inlineDetailsCharacterLimit) {
+          <button type="button" class="player-model-preview__details-trigger"
+            [matTooltip]="details" matTooltipClass="wwr-model-details-tooltip" matTooltipPosition="below"
+            matTooltipTouchGestures="off" #detailsTooltip="matTooltip" (click)="detailsTooltip.show(0)">
+            Hover for Model Details
+          </button>
+        }
+      }
+    </div>
+
+    @if (model) {
+      <div class="player-model-preview__header-controls">
+        <mat-slide-toggle
+          data-setting-name="player_in_casual_clothes"
+          [disabled]="!casualClothesEnabled || model.disableCasualClothes"
+          [ngModel]="casualClothes"
+          (ngModelChange)="setCasualClothes($event)">
+          {{model.casualClothesOptionText}}
+        </mat-slide-toggle>
+        @if (colorNames.length) {
+          <div class="player-model-preview__preset">
+            <span>Color preset</span>
+            <mat-select class="wwr-generator-preset-select" aria-label="Color preset"
+              panelClass="wwr-generator-options-panel"
+              [value]="selectedPreset" (selectionChange)="applyPreset($event.value)">
+              <mat-option value="Default">Default</mat-option>
+              <mat-option value="Custom">Custom</mat-option>
+              @for (presetName of presetNames; track presetName) {
+                <mat-option [value]="presetName">{{presetName}}</mat-option>
+              }
+            </mat-select>
+          </div>
+        }
+      </div>
+    }
+  </header>
+
+  @if (loading) {
+    <p class="player-model-preview__status">Loading model preview…</p>
+  }
+  @if (errorMessage) {
+    <p class="player-model-preview__status player-model-preview__status--error">{{errorMessage}}</p>
+  }
+
+  @if (model && !loading) {
+    <div class="player-model-preview__body">
+      <div class="player-model-preview__controls">
+        @if (colorNames.length) {
+          <div class="player-model-preview__bulk-actions">
+            <button mat-flat-button status="info" size="small" type="button" (click)="randomizeAllTogether()">Randomize together</button>
+            <button mat-flat-button status="info" size="small" type="button" (click)="randomizeAllSeparately()">Randomize separately</button>
+          </div>
+        }
+        <div class="player-model-preview__color-grid">
+          @for (colorName of colorNames; track colorName) {
+            <div class="player-model-preview__color-row">
+              <span class="player-model-preview__color-name">{{colorName}}</span>
+              <wwr-gui-color-picker
+                [label]="colorName"
+                [colorValue]="selectedColors[colorName]"
+                (colorValuePreview)="previewColor(colorName, $event)"
+                (colorValueChange)="selectedColors[colorName] = $event; onColorChanged()"
+                [showRandomize]="false"
+                [tooltip]="colorName + ' color'">
+              </wwr-gui-color-picker>
+              <button mat-flat-button color="primary" type="button" (click)="randomizeColor(colorName)" [attr.aria-label]="'Randomize ' + colorName">Random</button>
+              <button mat-flat-button color="primary" type="button" (click)="resetColor(colorName)" [disabled]="!canResetColor(colorName)" [attr.aria-label]="'Reset ' + colorName">Reset</button>
+            </div>
+          }
+        </div>
+        @if (colorNames.length === 0) {
+          <p class="player-model-preview__status">This model does not define customizable {{activeVariantName}} colors.</p>
+        }
+      </div>
+      <figure class="player-model-preview__canvas-frame" [hidden]="!previewAvailable">
+        <canvas #previewCanvas aria-label="Player model color preview"></canvas>
+      </figure>
+      @if (!previewAvailable && !errorMessage) {
+        <p class="player-model-preview__status player-model-preview__no-preview">This model does not include a {{activeVariantName}} preview.</p>
+      }
+    </div>
+  }
+</section>

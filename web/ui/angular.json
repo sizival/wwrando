@@ -1,0 +1,230 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "newProjectRoot": "projects",
+  "cli": {
+    "analytics": false
+  },
+  "projects": {
+    "wwr-electron-gui": {
+      "root": "",
+      "sourceRoot": "src",
+      "projectType": "application",
+      "prefix": "wwr",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "sass"
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "allowedCommonJsDependencies": [
+              "post-robot",
+              "jszip"
+            ],
+            "outputPath": {
+              "base": "dist/wwr-electron-gui",
+              "browser": ""
+            },
+            "index": "src/index.html",
+            "polyfills": ["src/polyfills.ts"],
+            "tsConfig": "src/tsconfig.app.json",
+            "assets": [
+              "src/favicon.ico",
+              "src/favicon.png",
+              "src/assets",
+              {
+                "glob": "link_metadata.txt",
+                "input": ".angular/staged-assets/model-preview/link",
+                "output": "assets/model-preview/link"
+              },
+              {
+                "glob": "**/*.png",
+                "input": ".angular/staged-assets/model-preview/link/preview",
+                "output": "assets/model-preview/link/preview"
+              }
+            ],
+            "styles": [
+              "node_modules/roboto-fontface/css/roboto/roboto-fontface.css",
+              "node_modules/ionicons/dist/scss/ionicons.scss",
+              "node_modules/socicon/css/socicon.css",
+              "node_modules/@fortawesome/fontawesome-free/scss/fontawesome.scss",
+              "node_modules/@fortawesome/fontawesome-free/scss/brands.scss",
+              "node_modules/pace-js/themes/blue/pace-theme-flash.css",
+              "src/app/@theme/styles/styles.scss"
+            ],
+            "scripts": [
+              "node_modules/pace-js/pace.min.js"
+            ],
+            "sourceMap": true,
+            "optimization": false,
+            "stylePreprocessorOptions": {
+              "includePaths": ["src"]
+            },
+            "browser": "src/main.ts"
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              },
+              "outputHashing": "all",
+              "sourceMap": false,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12kb"
+                }
+              ]
+            },
+            "hmr": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.hmr.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "link_metadata.txt",
+                  "input": ".angular/staged-assets/model-preview/link",
+                  "output": "assets/model-preview/link"
+                },
+                {
+                  "glob": "**/*.png",
+                  "input": ".angular/staged-assets/model-preview/link/preview",
+                  "output": "assets/model-preview/link/preview"
+                },
+                {
+                  "glob": "settings_list.json",
+                  "input": ".angular/staged-assets/dev",
+                  "output": "/angular/dev/dev_local/utils"
+                },
+                {
+                  "glob": "presets_default.json",
+                  "input": ".angular/staged-assets/dev",
+                  "output": "/angular/dev/dev_local/utils"
+                }
+              ]
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "wwr-electron-gui:build"
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "wwr-electron-gui:build:production"
+            },
+            "hmr": {
+              "hmr": true,
+              "buildTarget": "wwr-electron-gui:build:hmr"
+            }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n",
+          "options": {
+            "buildTarget": "wwr-electron-gui:build"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "main": "src/test.ts",
+            "polyfills": ["src/polyfills.ts"],
+            "tsConfig": "src/tsconfig.spec.json",
+            "karmaConfig": "src/karma.conf.js",
+            "styles": [],
+            "scripts": [],
+            "assets": [
+              "src/favicon.ico",
+              "src/assets",
+              {
+                "glob": "link_metadata.txt",
+                "input": ".angular/staged-assets/model-preview/link",
+                "output": "assets/model-preview/link"
+              },
+              {
+                "glob": "**/*.png",
+                "input": ".angular/staged-assets/model-preview/link/preview",
+                "output": "assets/model-preview/link/preview"
+              }
+            ]
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "schematics": {
+    "@angular-eslint/schematics:application": {
+      "setParserOptionsProject": true
+    },
+    "@angular-eslint/schematics:library": {
+      "setParserOptionsProject": true
+    },
+    "@schematics/angular:component": {
+      "type": "component"
+    },
+    "@schematics/angular:directive": {
+      "type": "directive"
+    },
+    "@schematics/angular:service": {
+      "type": "service"
+    },
+    "@schematics/angular:guard": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:interceptor": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:module": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:pipe": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:resolver": {
+      "typeSeparator": "."
+    }
+  }
+}

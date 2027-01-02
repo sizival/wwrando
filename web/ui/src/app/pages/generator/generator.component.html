@@ -1,0 +1,299 @@
+<div class="pageContainer">
+  <div class="generator-card"
+    [attr.inert]="busy ? '' : null"
+    [attr.aria-busy]="busy"
+    [ngClass]="{webLayout: !global.getGlobalVar('electronAvailable')}">
+    @if (global.getGlobalVar('appReady')) {
+      <div class="generator-card-body">
+        @if (global.getGlobalVar('generatorSettingsArray') && global.getGlobalVar('generatorSettingsArray').length > 0) {
+          <div
+            #refTabSet
+            class="generator-workspace">
+            <nav #settingsNavigation class="settings-navigation" aria-label="Generator settings categories">
+              <p class="settings-navigation__eyebrow">Menu</p>
+              <button #settingsNavigationToggle
+                type="button"
+                class="settings-navigation__toggle"
+                aria-label="Choose generator settings category"
+                aria-controls="settings-navigation-list"
+                [attr.aria-expanded]="mobileSettingsMenuOpen"
+                (click)="toggleMobileSettingsMenu()">
+                <span>{{activeTab}}</span>
+                <span class="settings-navigation__burger" [class.is-open]="mobileSettingsMenuOpen" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+              <ul id="settings-navigation-list"
+                class="tabset settings-navigation__list"
+                [class.is-open]="mobileSettingsMenuOpen"
+                role="tablist"
+                aria-orientation="vertical">
+                @for (tab of getTabList(false); track tab) {
+                  <li
+                    [class.collapsed]="isSettingsTabCollapsed(tab)"
+                    [class.is-disabled]="!isSettingsTabAvailable(tab)">
+                    <button type="button"
+                      role="tab"
+                      [attr.aria-selected]="tab.text === activeTab"
+                      [attr.aria-controls]="'settings-panel-' + tab.name"
+                      [class.is-active]="tab.text === activeTab"
+                      [disabled]="!isSettingsTabAvailable(tab)"
+                      (click)="selectSettingsTab(tab)">
+                      <span class="settings-navigation__marker" aria-hidden="true"></span>
+                      <span>{{tab.text}}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </nav>
+            <main class="settings-content"
+              [class.settings-content--active-tab-height]="global.getGlobalVar('appType') !== 'generator'">
+              @for (tab of getTabList(false); track tab) {
+                <section
+                  class="settings-panel"
+                  [class.is-active]="tab.text === activeTab"
+                  [class.settings-panel--player-customization]="tab.name === 'player_customization_tab'"
+                  [attr.aria-hidden]="tab.text !== activeTab"
+                  [attr.id]="'settings-panel-' + tab.name"
+                  [attr.data-settings-tab-name]="tab.name"
+                  role="tabpanel">
+                  <header class="settings-panel__header">
+                    <p class="settings-panel__eyebrow">Generator settings</p>
+                    <h2>{{tab.text}}</h2>
+                  </header>
+                  <div class="settings-section-grid">
+                    @for (section of getVisibleSections(tab); track section) {
+                      <article
+                        class="settings-section"
+                        [attr.data-section-name]="section.name"
+                        [class.settings-section--wide]="!section.col_span || section.col_span >= 4"
+                        [class.settings-section--colors]="section.is_colors">
+                        @if (section.text && section.text.length > 0) {
+                          <header class="settings-section__header">
+                            <h3>{{!global.getGlobalVar('electronAvailable') && section.name === 'appearance_section' ? 'Model Customization' : section.text}}</h3>
+                          </header>
+                        }
+                        <div class="tileContainer" [class.tileContainerWithHeader]="section.text && section.text.length > 0">
+                          <div class="tileContent"
+                            [class.tileContent--grid]="section.settings_per_row > 1"
+                            [style.--settings-per-row]="section.settings_per_row">
+                            @if (section.subheader && section.subheader.length > 0) {
+                              <p
+                                class="subheaderLabel"
+                              [innerHTML]="section.subheader"></p>
+                            }
+                            @for (setting of section.settings; track setting; let itemIndex = $index) {
+                              @if (setting.name !== 'custom_colors' && setting.name !== 'player_in_casual_clothes' && isSettingRendered(setting)) {
+                                <div
+                                  class="setting-row"
+                                  [class.setting-row--toggle]="setting.type === 'Checkbutton'"
+                                  [class.setting-row--compact-number]="setting.type === 'Numberinput' && setting.size !== 'full'">
+                                  <wwr-gui-settings-element [attr.data-setting-name]="setting.name"
+                                    [app]="this"
+                                    [section]="section"
+                                    [sectionSettings]="section.settings"
+                                    [setting]="setting"
+                                    [assignmentSettingsMap]="global.generator_settingsMap"
+                                    [assignmentSettingName]="setting.name"
+                                    [visibilitySettingsMap]="global.generator_settingsVisibilityMap"
+                                    [tooltipComponent]="tooltipComponent"
+                                    [settingDefault]="setting.default"
+                                    [settingText]="setting.text"
+                                    [settingTooltip]="setting.tooltip">
+                                  </wwr-gui-settings-element>
+                                  @if (getNextVisibleSetting(section.settings, itemIndex + 1)) {
+                                    <div
+                                      class="settingPadding"
+                                      [class.settingCBPadding]="setting.type !== 'Checkbutton' && getNextVisibleSetting(section.settings, itemIndex + 1).type === 'Checkbutton'">
+                                    </div>
+                                  }
+                                </div>
+                              }
+                            }
+                            @if (section.name === 'appearance_section') {
+                              <wwr-player-model-preview
+                                data-setting-name="custom_colors"
+                                [modelSource]="global.generator_settingsMap['Web.custom_player_model']"
+                                [casualClothes]="global.generator_settingsMap['player_in_casual_clothes']"
+                                [casualClothesEnabled]="global.generator_settingsVisibilityMap['player_in_casual_clothes']"
+                                [linkColors]="global.generator_settingsMap['custom_colors']"
+                                [customModelColors]="global.generator_settingsMap['Web.custom_player_model_colors']"
+                                (linkColorsChange)="updatePlayerModelColors('custom_colors', $event)"
+                                (customModelColorsChange)="updatePlayerModelColors('Web.custom_player_model_colors', $event)"
+                                (casualClothesChange)="updatePlayerModelCasualClothes($event)">
+                              </wwr-player-model-preview>
+                            }
+                          </div>
+                        </div>
+                      </article>
+                    }
+                  </div>
+                </section>
+              }
+            </main>
+          </div>
+        }
+        <section class="generation-panel"
+          [class.generation-panel--patch]="global.generator_settingsMap['Web.generate_from_file'] === true"
+          [class.generation-panel--patcher-only]="global.getGlobalVar('appType') !== 'generator'">
+          @if (global.getGlobalVar('appType') === 'generator') {
+            <div class="generation-panel__tabs" role="tablist" aria-label="Generation mode">
+              <button type="button"
+                role="tab"
+                [attr.aria-selected]="activeFooterTab === generateFromSeedTabTitle"
+                [class.is-active]="activeFooterTab === generateFromSeedTabTitle"
+                (click)="changeFooterTabSelection({tabTitle: generateFromSeedTabTitle})">
+                {{generateFromSeedTabTitle}}
+              </button>
+              <button type="button"
+                role="tab"
+                [attr.aria-selected]="activeFooterTab === generateFromFileTabTitle"
+                [class.is-active]="activeFooterTab === generateFromFileTabTitle"
+                (click)="changeFooterTabSelection({tabTitle: generateFromFileTabTitle})">
+                {{generateFromFileTabTitle}}
+              </button>
+            </div>
+          }
+          @if (global.getGlobalVar('appType') === 'generator' && activeFooterTab === generateFromSeedTabTitle) {
+            <div
+              class="generation-panel__content generation-panel__content--seed"
+              role="tabpanel">
+              <div class="generation-field generation-field--seed">
+                <label for="generator-seed">Seed</label>
+                <input id="generator-seed"
+                  matInput
+                  type="text"
+                  maxlength="42"
+                  fieldSize="small"
+                  (focus)="seedInputFocusIn()"
+                  (focusout)="seedInputFocusOut()"
+                  [(ngModel)]="seedString">
+              </div>
+              <div class="generation-field generation-field--permalink">
+                <label for="generator-permalink">Permalink</label>
+                <div class="generation-field__row">
+                  <input id="generator-permalink"
+                    matInput
+                    type="text"
+                    maxlength="4096"
+                    fieldSize="small"
+                    (focus)="inputFocusIn('settings_string')"
+                    (focusout)="inputFocusOut('settings_string', true)"
+                    [(ngModel)]="global.generator_settingsMap['settings_string']">
+                  <div class="generation-field__actions">
+                    <button mat-flat-button color="primary" (click)="copySettingsString()">Copy</button>
+                    @if (!global.getGlobalVar('electronAvailable')) {
+                      <button mat-flat-button color="primary" (click)="getSettingsString()">Get</button>
+                    }
+                    <button mat-flat-button color="primary" (click)="importSettingsString()">Import</button>
+                  </div>
+                </div>
+              </div>
+              <div class="generation-panel__buttons generation-panel__buttons--seed generation-panel__buttons--large">
+                <button class="generation-button generation-button--primary"
+                  mat-flat-button
+                  color="primary"
+                  [disabled]="!generateSeedButtonEnabled"
+                  (click)="generateSeed()">
+                  {{global.getGlobalVar('electronAvailable') ? 'Generate!' : 'Generate Normal Seed'}}
+                </button>
+                @if (!global.getGlobalVar('electronAvailable')) {
+                  <button
+                    class="generation-button generation-button--secondary"
+                    mat-flat-button
+                    color="primary"
+                    [disabled]="!generateSeedButtonEnabled"
+                    (click)="generateSeed(false, true)">
+                    Generate Race Seed
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          @if (activeFooterTab === generateFromFileTabTitle) {
+            <div
+              class="generation-panel__content"
+              role="tabpanel">
+              @if (global.getGlobalVar('electronAvailable') || global.getGlobalVar('appType') === 'generator') {
+                <div
+                  class="generation-field">
+                  <label for="generator-patch-file">Patch File</label>
+                  <div class="generation-field__row">
+                    @if (global.getGlobalVar('electronAvailable')) {
+                      <input id="generator-patch-file"
+                        matInput
+                        type="text"
+                        maxlength="260"
+                        fieldSize="small"
+                        (focus)="inputFocusIn('Web.patch_file')"
+                        (focusout)="inputFocusOut('Web.patch_file', true)"
+                        [(ngModel)]="global.generator_settingsMap['Web.patch_file']"
+                        name="patch-file-input">
+                      <div class="generation-field__actions">
+                        <button mat-flat-button color="primary" (click)="browseForPatchFile()">Select File</button>
+                      </div>
+                    }
+                    @if (!global.getGlobalVar('electronAvailable') && global.getGlobalVar('appType') === 'generator') {
+                      <input id="generator-patch-file"
+                        matInput
+                        readonly
+                        type="text"
+                        maxlength="260"
+                        fieldSize="small"
+                        [ngModel]="getVariableType(global.generator_settingsMap['Web.patch_file']) === 'string' ? global.generator_settingsMap['Web.patch_file'] : global.generator_settingsMap['Web.patch_file'].name"
+                        (ngModelChange)="onPatchFileInputChange($event)"
+                        name="patch-file-web-input"
+                        ngfDrop
+                        [(file)]="global.generator_settingsMap['Web.patch_file']">
+                      <div class="generation-field__actions">
+                        <button mat-flat-button color="primary" ngfSelect [(file)]="global.generator_settingsMap['Web.patch_file']">Select File</button>
+                        <button mat-flat-button color="primary" (click)="global.generator_settingsMap['Web.patch_file'] = ''">Clear</button>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+              @if (!global.getGlobalVar('electronAvailable')) {
+                <div class="generation-panel__options">
+                  <mat-slide-toggle labelPosition="after"
+                    [(ngModel)]="global.generator_settingsMap['Web.persist_in_cache']"
+                    (ngModelChange)="afterSettingChange(true)"
+                    [windowManagerPopover]="tooltipComponent"
+                    [windowManagerPopoverContext]="{tooltip: persistInCacheSetting.tooltip}"
+                    [windowManagerPopoverTrigger]="'hint'"
+                    windowManagerPopoverPlacement="right"
+                    windowManagerPopoverAdjustment="clockwise">
+                    {{persistInCacheSetting.text}}
+                  </mat-slide-toggle>
+                </div>
+              }
+              <div class="generation-panel__buttons"
+                [class.generation-panel__buttons--large]="!global.getGlobalVar('electronAvailable')">
+                <button class="generation-button generation-button--primary"
+                  mat-flat-button
+                  color="primary"
+                  [disabled]="!generateSeedButtonEnabled"
+                  (click)="global.getGlobalVar('electronAvailable') ? generateSeed(true) : patchROM()">
+                  {{global.getGlobalVar('electronAvailable') ? 'Generate!' : 'Patch ROM'}}
+                  @if (!global.getGlobalVar('electronAvailable')) {
+                    <span aria-hidden="true">→</span>
+                  }
+                </button>
+              </div>
+            </div>
+          }
+        </section>
+      </div>
+    }
+  </div>
+  @if (busy) {
+    <div class="wwr-busy-overlay" role="status" aria-live="polite">
+      <div class="wwr-busy-overlay__content">
+        <span class="wwr-busy-spinner" aria-hidden="true"></span>
+        <span>{{busyMessage}}</span>
+      </div>
+    </div>
+  }
+</div>

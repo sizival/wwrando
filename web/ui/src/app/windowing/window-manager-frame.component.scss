@@ -1,0 +1,102 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.window-manager-frame {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-height: calc(100dvh - 2rem);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--window-manager-border);
+  border-radius: 16px;
+  background: var(--window-manager-background);
+  color: var(--window-manager-foreground);
+  box-shadow: 0 20px 60px rgb(7 20 35 / 28%);
+  font: 400 14px/1.55 Roboto, 'Helvetica Neue', sans-serif;
+}
+
+.window-manager-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--window-manager-border);
+  background: var(--window-manager-subtle);
+}
+
+.window-manager-title {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: 700 18px/1.35 Roboto, 'Helvetica Neue', sans-serif;
+  overflow-wrap: anywhere;
+
+  &::before { display: none; }
+}
+
+.window-manager-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--window-manager-muted);
+  font: 400 26px/1 Roboto, sans-serif;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--window-manager-input);
+    color: var(--window-manager-foreground);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--window-manager-accent);
+    outline-offset: 2px;
+  }
+
+  &:disabled { opacity: 0.45; cursor: default; }
+}
+
+.window-manager-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 1.5rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+
+.window-manager-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--window-manager-border);
+  background: var(--window-manager-subtle);
+
+  &:empty { display: none; }
+}
+
+@media (max-width: 550px) {
+  .window-manager-header,
+  .window-manager-content,
+  .window-manager-actions { padding: 1rem; }
+}

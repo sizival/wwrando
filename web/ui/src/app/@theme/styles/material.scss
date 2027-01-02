@@ -1,0 +1,153 @@
+@use '@angular/material' as mat;
+@use 'themes' as *;
+
+:root {
+  @include mat.slider-overrides((
+    active-track-color: #4f84b9,
+    inactive-track-color: #23496f,
+    handle-color: #4f84b9,
+    with-tick-marks-active-container-color: white,
+    with-tick-marks-inactive-container-color: white,
+  ));
+  
+  --mat-slider-with-tick-marks-container-shape: 2px;
+  --mat-slider-with-tick-marks-container-size: 4px;
+  --mat-slider-label-container-color: #4f84b9;
+  --mat-slider-value-indicator-opacity: 0.9;
+}
+
+@include wwr-install() {
+
+  .mat-mdc-slide-toggle {
+    --mat-slide-toggle-selected-track-color: #{wwr-theme(color-primary-100)} !important;
+    --mat-slide-toggle-selected-handle-color: #{wwr-theme(color-primary-100)} !important;
+    --mat-slide-toggle-selected-hover-track-color: #{wwr-theme(color-primary-100)} !important;
+    --mat-slide-toggle-selected-hover-handle-color: #{wwr-theme(color-primary-100)} !important;
+    --mat-slide-toggle-selected-focus-track-color: #{wwr-theme(color-primary-100)} !important;
+    --mat-slide-toggle-selected-focus-handle-color: #{wwr-theme(color-primary-100)} !important;
+    --mat-slide-toggle-selected-pressed-track-color: #{wwr-theme(color-primary-100)} !important;
+    --mat-slide-toggle-selected-pressed-handle-color: #{wwr-theme(color-primary-100)} !important;
+    
+    .mdc-label { color: #{wwr-theme(text-basic-color)} !important; }
+  }
+  
+  .mat-mdc-radio-button {
+    .mdc-form-field { color: #{wwr-theme(text-basic-color)} !important; }
+    
+    .mdc-radio__native-control:enabled:checked ~ .mdc-radio__background .mdc-radio__outer-circle {
+      border-color: #{wwr-theme(color-primary-100)} !important;
+    }
+    
+    .mdc-radio__native-control:enabled:checked ~ .mdc-radio__background .mdc-radio__inner-circle {
+      border-color: #{wwr-theme(color-primary-100)} !important;
+    }
+    
+    .mdc-radio__native-control:enabled ~ .mdc-radio__background .mdc-radio__outer-circle {
+      border-color: #{wwr-theme(color-basic-600)} !important;
+    }
+  }
+  
+  .mat-mdc-slider {
+    width: 90% !important;
+    min-width: 90% !important;
+    
+    .mdc-slider__track--inactive { background-color: wwr-theme(color-primary-100) !important; }
+    .mdc-slider__track--active { background-color: wwr-theme(color-primary-600) !important; }
+    
+    .mdc-slider__thumb-knob,
+    .mdc-slider__thumb-knob:active,
+    .mdc-slider__thumb-knob:focus,
+    .mdc-slider__thumb-knob:hover,
+    .mdc-slider__thumb:active .mdc-slider__thumb-knob,
+    .mdc-slider__thumb:focus .mdc-slider__thumb-knob,
+    .mdc-slider__thumb:hover .mdc-slider__thumb-knob {
+      background-color: wwr-theme(color-primary-100) !important;
+    }
+    
+    .mdc-slider__track {
+      height: 4px !important;
+      min-height: 4px !important;
+      width: 100% !important;
+    }
+  }
+  
+  .slider-container {
+    width: 100%;
+    
+    .mat-slider,
+    .mat-mdc-slider {
+      width: 90% !important;
+      min-width: 90% !important;
+      
+      .mdc-slider {
+        width: 90% !important;
+        min-width: 90% !important;
+      }
+    }
+  }
+  
+  .slider-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+    
+    .numberTextInputLabel { 
+      margin-right: 10px; 
+      flex-shrink: 0; 
+    }
+
+    .slider-value-input {
+      min-width: 40px;
+      max-width: 48px !important;
+      text-align: center !important;
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+      padding: 4px 8px;
+      background: color-mix(in srgb, wwr-theme(color-primary-100) 10%, transparent);
+      border-radius: 4px;
+      border: 1px solid color-mix(in srgb, wwr-theme(color-primary-100) 30%, transparent);
+      flex-shrink: 0;
+      
+      &::-webkit-outer-spin-button,
+      &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      
+      &[type=number] {
+        -moz-appearance: textfield;
+      }
+      
+      &:focus {
+        border-color: #ff6b9d;
+        box-shadow: 0 0 0 2px color-mix(in srgb, wwr-theme(color-primary-100) 20%, transparent);
+      }
+    }
+    
+    // Responsive adjustments for smaller screens
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      
+      .numberTextInputLabel {
+        margin-right: 0;
+        margin-bottom: 4px;
+      }
+      
+      .slider-value-input {
+        align-self: flex-start;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .slider-value-input {
+        min-width: 60px;
+        max-width: 80px !important;
+      }
+    }
+  }
+}

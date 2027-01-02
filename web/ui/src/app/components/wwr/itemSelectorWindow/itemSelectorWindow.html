@@ -1,0 +1,44 @@
+<window-manager-frame class="wwrItemSelector-window" (closeRequested)="cancelDialog()">
+  <div windowManagerTitle>
+    <div class="dialog-title" style="text-align:center; font-size:1.5em; font-weight:bold;">{{ dialogHeader }}</div>
+  </div>
+  <div windowManagerContent>
+    <div class="search-container">
+      <input matInput
+        type="text"
+        [placeholder]="searchPlaceholder"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="onSearchChange()"
+        [autofocus]="false"
+        class="search-input">
+    </div>
+    <div class="selection-controls">
+      <button mat-stroked-button (click)="selectAll()" #selectAllBtn>Select All</button>
+      <button mat-stroked-button (click)="deselectAll()">Deselect All</button>
+      <span class="selection-count">Selected: {{ getSelectedCount() }}</span>
+    </div>
+    <div class="items-container">
+      <div class="items-grid">
+        @for (item of filteredItems; track item) {
+          <div
+            class="item-entry"
+            [class.selected]="item.selected"
+            (click)="toggleItem(item)"
+            [matTooltip]="item.regionDisplay ? (tagDisplayPrefix + item.regionDisplay) : ''"
+            matTooltipPosition="above">
+            <input type="checkbox"
+              [checked]="item.selected"
+              [name]="item.regionDisplay || null"
+              (click)="$event.stopPropagation()"
+              (change)="toggleItem(item)">
+            <span class="item-label">{{ item.label }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  <div windowManagerActions class="footer-buttons">
+    <button mat-flat-button color="warn" (click)="cancelDialog()">Cancel</button>
+    <button mat-flat-button color="primary" (click)="confirmDialog()">Save</button>
+  </div>
+</window-manager-frame>

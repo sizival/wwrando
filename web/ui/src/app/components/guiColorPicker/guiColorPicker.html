@@ -1,0 +1,39 @@
+<div class="colorPicker">
+  @for (color of pickerColors; track $index; let pickerIndex = $index) {
+    <button type="button" class="color-swatch" cdkOverlayOrigin #origin="cdkOverlayOrigin"
+      [disabled]="disabled" aria-haspopup="dialog" [attr.aria-expanded]="activeColorIndex === pickerIndex"
+      [attr.aria-label]="'Edit ' + label + ': RGB ' + getRGBDisplayValue(color)"
+      [windowManagerPopover]="tooltipComponent" [windowManagerPopoverContext]="{tooltip: tooltip}"
+      [windowManagerPopoverTrigger]="tooltipComponent && tooltip && activeColorIndex === null ? 'hint' : 'noop'"
+      windowManagerPopoverPlacement="top" (click)="openColorPicker(pickerIndex)">
+      <span class="color-swatch__preview" [style.background-color]="convertValueRGBToColorPickerRGB(color)" aria-hidden="true"></span>
+      <span class="color-swatch__value">{{getRGBDisplayValue(color)}}</span>
+    </button>
+    <ng-template cdkConnectedOverlay #pickerOverlay="cdkConnectedOverlay"
+      [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="activeColorIndex === pickerIndex"
+      [cdkConnectedOverlayPositions]="pickerPositions" [cdkConnectedOverlayHasBackdrop]="true"
+      [cdkConnectedOverlayPush]="true" [cdkConnectedOverlayFlexibleDimensions]="false"
+      [cdkConnectedOverlayViewportMargin]="12" cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+      (attach)="watchPickerSize(pickerOverlay)" (backdropClick)="closeColorPicker()"
+      (detach)="closeColorPicker()" (overlayKeydown)="$event.key === 'Escape' && closeColorPicker()">
+      <section class="wwr-color-popover" role="dialog" [attr.aria-label]="'Edit ' + label"
+        cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+        <header class="wwr-color-popover__header">
+          <strong>{{label}}</strong>
+          <button class="wwr-color-popover__done" type="button" (click)="closeColorPicker()">Done</button>
+        </header>
+        <div class="wwr-color-popover__editor">
+          <input class="color-picker-source" aria-hidden="true" tabindex="-1"
+            [colorPicker]="convertValueRGBToColorPickerRGB(color)" cpDialogDisplay="inline" [cpToggle]="true"
+            cpWidth="240px" cpAlphaChannel="disabled" cpOutputFormat="rgba"
+            [cpPresetColors]="['rgb(255,255,255)', 'rgb(0,0,0)', 'rgb(255,0,0)', 'rgb(0,255,0)', 'rgb(0,0,255)']"
+            (colorPickerChange)="pickNewColor($event, colorArraySize === null ? null : pickerIndex)" />
+        </div>
+      </section>
+    </ng-template>
+  }
+  @if (showRandomize) {
+    <button type="button" class="randomizeButton" [disabled]="disabled" mat-flat-button
+      (click)="randomizeColors()">Randomize</button>
+  }
+</div>

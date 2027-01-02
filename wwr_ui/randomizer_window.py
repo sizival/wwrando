@@ -607,6 +607,12 @@ class WWRandomizerWindow(QMainWindow):
       return None
   
   def eventFilter(self, target: QObject, event: QEvent):
+    # Qt can still send events to a window while Python is garbage collecting it, after self.ui is already gone.
+    # An error here would keep that half-deleted window alive, causing more errors or even a crash later on.
+    # This mostly affects the tests, since they open many windows in a single run.
+    if not hasattr(self, "ui"):
+      return False
+    
     if target in (self.ui.available_tricks, self.ui.enabled_tricks):
       # Trick list views use the entered signal for per-item descriptions.
       # Only handle Leave to clear the description.
