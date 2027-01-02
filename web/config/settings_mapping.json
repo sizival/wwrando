@@ -75,7 +75,7 @@
       "sections": [
         {
           "name": "convenience_tweaks_section", "text": "", "col_span": 4,
-          "settings": ["always_double_magic", "open_drc", "rainbow_rupee_progress", "swift_sail", "instant_text_boxes", "reveal_full_sea_chart", "add_shortcut_warps_between_dungeons", "skip_rematch_bosses", "remove_title_and_ending_videos", "remove_music"]
+          "settings": ["always_double_magic", "open_drc", "rainbow_rupee_progress", "keep_duplicates_in_logic", "swift_sail", "instant_text_boxes", "reveal_full_sea_chart", "add_shortcut_warps_between_dungeons", "skip_rematch_bosses", "remove_title_and_ending_videos", "remove_music"]
         }
       ]
     }

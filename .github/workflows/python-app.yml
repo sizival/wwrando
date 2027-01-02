@@ -5,6 +5,7 @@ on:
     branches: [ rs-dev-build ]
     paths-ignore:
       - 'docs/**'
+      - 'web/**'
       - '.github/workflows/publish-site.yml'
   workflow_dispatch:
     inputs:

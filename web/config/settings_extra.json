@@ -69,10 +69,299 @@
   },
   {
     "name": "required_bosses",
+    "text": "Required Bosses Mode",
     "options": [
       {"name": true, "text": "checked"},
       {"name": false, "text": "unchecked", "controls_visibility_setting": "num_required_bosses,prioritize_required_bosses"}
     ]
+  },
+  {
+    "name": "progression_dungeons",
+    "text": "Dungeons"
+  },
+  {
+    "name": "progression_tingle_chests",
+    "text": "Tingle Chests"
+  },
+  {
+    "name": "progression_dungeon_secrets",
+    "text": "Dungeon Secrets"
+  },
+  {
+    "name": "progression_puzzle_secret_caves",
+    "text": "Puzzle Secret Caves"
+  },
+  {
+    "name": "progression_combat_secret_caves",
+    "text": "Combat Secret Caves"
+  },
+  {
+    "name": "progression_savage_labyrinth",
+    "text": "Savage Labyrinth"
+  },
+  {
+    "name": "progression_great_fairies",
+    "text": "Great Fairies"
+  },
+  {
+    "name": "progression_short_sidequests",
+    "text": "Short Sidequests"
+  },
+  {
+    "name": "progression_long_sidequests",
+    "text": "Long Sidequests"
+  },
+  {
+    "name": "progression_spoils_trading",
+    "text": "Spoils Trading"
+  },
+  {
+    "name": "progression_minigames",
+    "text": "Minigames"
+  },
+  {
+    "name": "progression_battlesquid",
+    "text": "Battlesquid Minigame"
+  },
+  {
+    "name": "progression_free_gifts",
+    "text": "Free Gifts"
+  },
+  {
+    "name": "progression_mail",
+    "text": "Mail"
+  },
+  {
+    "name": "progression_platforms_rafts",
+    "text": "Lookout Platforms and Rafts"
+  },
+  {
+    "name": "progression_submarines",
+    "text": "Submarines"
+  },
+  {
+    "name": "progression_eye_reef_chests",
+    "text": "Eye Reef Chests"
+  },
+  {
+    "name": "progression_big_octos_gunboats",
+    "text": "Big Octos and Gunboats"
+  },
+  {
+    "name": "progression_triforce_charts",
+    "text": "Sunken Treasure (From Triforce Charts)"
+  },
+  {
+    "name": "progression_treasure_charts",
+    "text": "Sunken Treasure (From Treasure Charts)"
+  },
+  {
+    "name": "progression_expensive_purchases",
+    "text": "Expensive Purchases"
+  },
+  {
+    "name": "progression_island_puzzles",
+    "text": "Island Puzzles"
+  },
+  {
+    "name": "progression_misc",
+    "text": "Miscellaneous"
+  },
+  {
+    "name": "progression_rupee_dungeon",
+    "text": "Dungeon Rupees"
+  },
+  {
+    "name": "progression_rupee_overworld",
+    "text": "Overworld Rupees"
+  },
+  {
+    "name": "progression_blue_chu_jellies",
+    "text": "Blue Chu Jellies"
+  },
+  {
+    "name": "progression_orca_minigame",
+    "text": "Orca Minigame"
+  },
+  {
+    "name": "shuffle_small_keys",
+    "text": "Small Keys"
+  },
+  {
+    "name": "shuffle_big_keys",
+    "text": "Big Keys"
+  },
+  {
+    "name": "shuffle_maps_and_compasses",
+    "text": "Dungeon Maps and Compasses"
+  },
+  {
+    "name": "trap_chests",
+    "text": "Enable Trap Chests"
+  },
+  {
+    "name": "randomize_dungeon_entrances",
+    "text": "Dungeons"
+  },
+  {
+    "name": "randomize_secret_cave_entrances",
+    "text": "Secret Caves"
+  },
+  {
+    "name": "randomize_miniboss_entrances",
+    "text": "Nested Minibosses"
+  },
+  {
+    "name": "randomize_boss_entrances",
+    "text": "Nested Bosses"
+  },
+  {
+    "name": "randomize_secret_cave_inner_entrances",
+    "text": "Inner Secret Caves"
+  },
+  {
+    "name": "randomize_fairy_fountain_entrances",
+    "text": "Fairy Fountains"
+  },
+  {
+    "name": "mix_entrances",
+    "text": "Mixing"
+  },
+  {
+    "name": "num_starting_triforce_shards",
+    "text": "Triforce Shards to Start With"
+  },
+  {
+    "name": "num_required_bosses",
+    "text": "Number of Required Bosses"
+  },
+  {
+    "name": "orca_one_hit_knockout",
+    "text": "Orca One-Hit KO"
+  },
+  {
+    "name": "hoho_hints",
+    "text": "Place Hints on Old Man Ho Ho"
+  },
+  {
+    "name": "fishmen_hints",
+    "text": "Place Hints on Fishmen"
+  },
+  {
+    "name": "korl_hints",
+    "text": "Place Hints on King of Red Lions"
+  },
+  {
+    "name": "stone_tablet_hints",
+    "text": "Place Hints on Stone Tablets"
+  },
+  {
+    "name": "cryptic_hints",
+    "text": "Use Cryptic Text for Hints"
+  },
+  {
+    "name": "prioritize_remote_hints",
+    "text": "Prioritize Remote Location Hints"
+  },
+  {
+    "name": "hoho_hint_shards",
+    "text": "Old Man Ho Ho Hint Shards"
+  },
+  {
+    "name": "korl_hints_swords",
+    "text": "King of Red Lions in Hyrule Hints Swords"
+  },
+  {
+    "name": "num_item_hints",
+    "text": "Item Hints"
+  },
+  {
+    "name": "num_location_hints",
+    "text": "Location Hints"
+  },
+  {
+    "name": "num_barren_hints",
+    "text": "Barren Hints"
+  },
+  {
+    "name": "num_path_hints",
+    "text": "Path Hints"
+  },
+  {
+    "name": "split_interdungeon_warps_by_required",
+    "text": "Split Warp Pots by Required (1, 2, 3 DRM)"
+  },
+  {
+    "name": "remove_ballad_of_gales_warp_in_cutscene",
+    "text": "Remove Ballad of Gales Landing Cutscene"
+  },
+  {
+    "name": "add_drops",
+    "text": "Add Static Drops"
+  },
+  {
+    "name": "speedup_lenzos_assistant",
+    "text": "Speed Up Lenzo's Assistant"
+  },
+  {
+    "name": "kamo_any_moon_phase",
+    "text": "Kamo Accepts Any Moon Phase"
+  },
+  {
+    "name": "shorten_mail_minigame",
+    "text": "Shorten Mail Sorting Minigame"
+  },
+  {
+    "name": "skip_drc_plat_cs",
+    "text": "Skip DRC Platform Cutscenes"
+  },
+  {
+    "name": "wallet_fill_behavior",
+    "text": "Fill Wallets When Received"
+  },
+  {
+    "name": "speedup_tingle_jail",
+    "text": "Speed Up Tingle Jail Cutscenes"
+  },
+  {
+    "name": "totg_tablet_from_start",
+    "text": "Skip TotG Statues"
+  },
+  {
+    "name": "always_double_magic",
+    "text": "All Magic Meters are Double"
+  },
+  {
+    "name": "open_drc",
+    "text": "Open DRC"
+  },
+  {
+    "name": "rainbow_rupee_progress",
+    "text": "Make Rainbow Rupee Progression"
+  },
+  {
+    "name": "keep_duplicates_in_logic",
+    "text": "Keep Duplicates in Logic"
+  },
+  {
+    "name": "add_shortcut_warps_between_dungeons",
+    "text": "Add Inter-Dungeon Shortcuts"
+  },
+  {
+    "name": "skip_rematch_bosses",
+    "text": "Skip Boss Rematches"
+  },
+  {
+    "name": "remove_title_and_ending_videos",
+    "text": "Remove Title and Ending Videos"
+  },
+  {
+    "name": "invert_camera_x_axis",
+    "text": "Invert Camera X-Axis"
+  },
+  {
+    "name": "invert_sea_compass_x_axis",
+    "text": "Invert Sea Compass X-Axis"
   },
   {
     "name": "disable_custom_player_items",
